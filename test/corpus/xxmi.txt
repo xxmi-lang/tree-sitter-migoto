@@ -1051,4 +1051,66 @@ XXMI: unterminated pool index
 cs-t1 = ref PoolLods[$a * $b
 ---
 
+=====================
+XXMI: dump with options before the target
+=====================
 
+[CommandListDump]
+dump = buf Resource.Trace
+dump = buf Resource.Trace.Count
+dump = buf Resource\Game\WholePalette
+dump = dds jpg ResourceTrace txt
+dump = ResourceTrace buf txt
+dump = ResourceTrace
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (dump_instruction
+        (instruction)
+        (dump_instruction_value_list
+          (frame_analysis_option)
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (dump_instruction
+        (instruction)
+        (dump_instruction_value_list
+          (frame_analysis_option)
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (dump_instruction
+        (instruction)
+        (dump_instruction_value_list
+          (frame_analysis_option)
+          (custom_resource
+            (resource_prefix)
+            (namespace)
+            (section_identifier))))
+      (dump_instruction
+        (instruction)
+        (dump_instruction_value_list
+          (frame_analysis_option)
+          (frame_analysis_option)
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))
+          (frame_analysis_option)))
+      (dump_instruction
+        (instruction)
+        (dump_instruction_value_list
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))
+          (frame_analysis_option)
+          (frame_analysis_option)))
+      (dump_instruction
+        (instruction)
+        (custom_resource
+          (resource_prefix)
+          (section_identifier))))))

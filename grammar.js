@@ -1173,9 +1173,14 @@ export default grammar({
 
     frame_analysis_option_list: $ => repeat1($.frame_analysis_option),
 
-    dump_instruction_value_list: $ => seq(
-      $._resource_operand,
-      repeat1($.frame_analysis_option),
+    // ParseFrameAnalysisDump: the one word that is no option is the target, wherever it stands.
+    dump_instruction_value_list: $ => choice(
+      seq($._resource_operand, repeat1($.frame_analysis_option)),
+      seq(
+        repeat1($.frame_analysis_option),
+        $._resource_operand,
+        repeat($.frame_analysis_option),
+      ),
     ),
 
     _fixed_value_list: $ => seq($.fixed_value, repeat1($.fixed_value)),

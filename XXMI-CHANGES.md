@@ -198,3 +198,13 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, `_index_term` adds binary, unary, parenthesized and function expressions to the
   single-term bound; a lone term keeps its bare node. `slot_expression` is unchanged.
 - **Test:** `test/corpus/xxmi.txt`, "pool index and range bounds are expressions" and "unterminated pool index".
+
+### 15. `dump` options before the target
+
+- **Construct:** `dump = buf Resource.Trace`, `dump = buf Resource\Game\WholePalette`; the grammar only took the
+  target first.
+- **DLL source (`34fa32f`):** `DirectX11/CommandList.cpp:1172` `ParseFrameAnalysisDump` hands the value to
+  `parse_enum_option_string` (`util.h:306`), which splits on spaces and returns the first word that is no
+  option (`FrameAnalysisOptionNames`, `globals.h:197`) as the target, wherever it stands.
+- **Fix:** `grammar.js`, `dump_instruction_value_list` takes options before and after the target.
+- **Test:** `test/corpus/xxmi.txt`, "dump with options before the target".
