@@ -4229,6 +4229,10 @@
                   "name": "shader_semantic"
                 },
                 {
+                  "type": "SYMBOL",
+                  "name": "string"
+                },
+                {
                   "type": "ALIAS",
                   "content": {
                     "type": "PATTERN",
@@ -4259,6 +4263,10 @@
                       {
                         "type": "SYMBOL",
                         "name": "shader_semantic"
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "string"
                       },
                       {
                         "type": "ALIAS",
@@ -7250,7 +7258,7 @@
       "members": [
         {
           "type": "PATTERN",
-          "value": "(?xi)(?:\n  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d+|\n  POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS\n)"
+          "value": "(?xi)(?:\n  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d*|\n  POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS\n)"
         },
         {
           "type": "PATTERN",

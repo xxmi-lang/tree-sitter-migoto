@@ -70,7 +70,7 @@ const dxgi_types_regex = new RustRegex(`(?xi)(?:DXGI_FORMAT_)?(?:
 )`);
 
 const hlsl_semantic_regex_d3d9up = new RustRegex(`(?xi)(?:
-  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d+|
+  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d*|
   POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS
 )`);
 
@@ -1089,6 +1089,7 @@ export default grammar({
         choice(
           $._operational_expression,
           $.shader_semantic,
+          $.string,
           alias(/0x[a-f0-9]{1,16}/i, $.hex_integer),
         ),
         ',',

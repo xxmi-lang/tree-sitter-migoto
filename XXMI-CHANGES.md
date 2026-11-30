@@ -247,3 +247,18 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `language_constant` takes `infinity`.
 - **Test:** `test/corpus/xxmi.txt`, "decimal literals with an exponent or a bare point" and "decimal exponent
   needs digits".
+
+### 19. Semantic names as member arguments
+
+- **Construct:** `vb0->ElementFormat(BLENDINDICES, 0)`, `vb0->ElementOffset("POSITION", 0)`; the DLL's own
+  comment uses the first form.
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:8717` `ParseTargetMember` declares
+  `->ElementFormat` and `->ElementOffset` with arguments (`String`, `Unsigned`);
+  `SyntaxTarget::ParseMemberArguments` (`:8463`) reads the `String` as one argument token, so it is a bare
+  word or a quoted string, and the index as an expression.
+- **Fix:** `grammar.js`, `arguments` accepts `string`, and the D3D9 `shader_semantic` names no longer need a
+  trailing index (`POSITION` is `POSITION0`). No new node type.
+- **Test:** `test/corpus/xxmi.txt`, "ElementFormat and ElementOffset take a semantic name" and "member argument
+  string must close".
+- **Limit:** a bare name that is no HLSL semantic (the DLL takes `[A-Z_0-9]` up to 256 characters,
+  `parse_layout_operation`) must be quoted; a bare word is not accepted in the general expression grammar.

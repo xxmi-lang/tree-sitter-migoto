@@ -1285,3 +1285,75 @@ XXMI: decimal exponent needs digits (CommandList.cpp ParseFloatToken)
 local $a = 1e
 
 ---
+
+====
+XXMI: ElementFormat and ElementOffset take a semantic name (CommandList.cpp ParseMemberArguments)
+====
+
+[CommandList.Run]
+$a = vb0->ElementFormat(BLENDINDICES, 0)
+$b = vb0->ElementFormat("POSITION", 0)
+$c = vb0->ElementOffset(BLENDWEIGHT, $x)
+$d = PoolVb[0]->ElementOffset(TEXCOORD1, 0) + 4
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (shader_semantic)
+            (numeric_constant))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (string)
+            (numeric_constant))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (shader_semantic)
+            (named_variable
+              (variable_identifier)))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (property_access_expression
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (numeric_constant)))
+            (resource_property)
+            (arguments
+              (shader_semantic)
+              (numeric_constant)))
+          (numeric_constant))))))
+
+====
+XXMI: member argument string must close (CommandList.cpp ParseMemberArguments)
+:error
+====
+
+[CommandList.Run]
+$a = vb0->ElementFormat("POSITION, 0)
+
+---
