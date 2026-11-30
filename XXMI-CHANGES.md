@@ -213,8 +213,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 
 - **Construct:** `global persist locked $a = 1`, `locked persist global $b`; the grammar took at most two
   flags (`global` plus one of `persist`/`locked`).
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/IniHandler.cpp:2498` `ParseConstants` reads the flags with
-  `parse_enum_option_string_prefix` over `VariableFlagNames` (`CommandList.h:125`), so `global`, `persist` and
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/IniHandler.cpp:2495` `ParseConstantsSection` reads the flags with
+  `parse_enum_option_string_prefix` over `VariableFlagNames` (`CommandList.h:126`), so `global`, `persist` and
   `locked` combine in any order; a line without `global` is no declaration.
 - **Fix:** `grammar.js`, hidden `_global_flags` replaces the six two-flag rules. `global_declaration` and
   `global_initialisation` keep their node names and fields.
@@ -225,7 +225,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 
 - **Construct:** `preset = Foo`, `preset = PresetFoo`, `exclude_preset = Foo` as a line of a command list;
   it was a parse error in every command list section (it parsed in `[Key]` sections).
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:1296` `ParseCommandListGeneralCommands` takes
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:1296` `ParseCommandListGeneralCommands` takes
   `preset` and `exclude_preset` under any command list; `ParsePreset` (`:1009`) accepts the value with or
   without the `Preset` prefix, namespaced or not.
 - **Fix:** `src/scanner.c`, `scan_section_header_prefix` decided between `Preset` and `Pool` from the second
@@ -239,8 +239,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 
 - **Construct:** `1e3`, `2E-5`, `.5e2`, `1.`, `1.e2`, and `infinity` in `[Constants]`; the grammar needed a
   fraction after the point and a signed exponent.
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:4353` `ParseFloatToken` hands a literal that
-  starts at a digit or `.` (`:5096`) to `wcstof`: digits with an optional point, or a point and digits, then
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:4353` `ParseFloatToken` hands a literal that
+  starts at a digit or `.` (`:5100`) to `wcstof`: digits with an optional point, or a point and digits, then
   an exponent whose sign is optional and whose digits are required (`1e` leaves a stray `e`).
   `IniHandler.cpp:1179` `ParseFloatValue` does the same for `[Constants]` values, so `infinity` works there.
 - **Fix:** `grammar.js`, one regex for the decimal alternative of `numeric_constant` (no new node), and
@@ -274,7 +274,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 ### 20. Hyphen in the first namespace segment
 
 - **Construct:** `$\Mod-Name\var = 1`, `$a = $\Mod-Name\var - 1`; the namespace scan ended at `-`.
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:4167` `NamespaceScanner`: the parent
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:4167` `NamespaceScanner`: the parent
   namespace segment (between the first and second `\`) "may contain arbitrary characters"; nested segments take
   identifier characters and periods only, "hyphens are excluded because they may be interpreted as the minus
   operator". The final name is `[a-z_0-9]+`.
@@ -287,7 +287,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 
 - **Construct:** `$a = $Pool\ns\chars_UTF-8[$index]`, `$PoolFoo-Bar[$i] = 1`, `$Pool\my mod\Foo[$i] = 1`,
   `$Pool\Mod-Name\Foo[$i]`. All were read as plain variables followed by garbage.
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:5128` (the "loose pool variable identifier
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:5128` (the "loose pool variable identifier
   match with hyphens, brackets and UTF-8", with the example `$Pool\path like\namespace\chars_UTF-8[$index]`)
   takes the token end from `FindResourceCopyTargetTokenEnd` (`:4268`): hyphens are name characters, a
   `->` is part of the token, and the first namespace segment (from the first backslash) may hold any
@@ -303,8 +303,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Construct:** `include_recursive = My Mods`, `exclude_recursive = *Some Folder*`, `cache_directory = My Cache`.
   Only values with a separator or an extension (`Some Folder\a b.ini`) parsed; a bare name with a space was
   `free_text` followed by stray words.
-- **DLL source (v1.3.4, `9c6b40d5`):** a value is the rest of the line, trimmed at both ends only
-  (`IniHandler.cpp:568` `ParseIniStream`). `ParseIncludedIniFiles` (`:1512`) joins it to the namespace path and
+- **DLL source (v1.3.4, `3f055399`):** a value is the rest of the line, trimmed at both ends only
+  (`IniHandler.cpp:568` `ParseIniStream`). `ParseIncludedIniFiles` (`:1510`) joins it to the namespace path and
   opens it as a path (`include`, `include_recursive`); `exclude_recursive` goes through
   `globbing_vector_to_regex`. Neither splits on spaces.
 - **Fix:** `grammar.js`, `_specific_directory_value` takes a new hidden `_spaced_free_text` (words separated by
@@ -316,7 +316,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 ### 23. Replace sections under any `Pattern`-prefixed parent
 
 - **Before:** `[ShaderRegexFoo.PatternB.Replace]` was read as a plain command list section, so its body errored.
-- **DLL source (v1.3.4, `9c6b40d5`):** `ParseShaderRegexSections` (`IniHandler.cpp:2988`) matches the middle name with
+- **DLL source (v1.3.4, `3f055399`):** `ParseShaderRegexSections` (`IniHandler.cpp:2988`) matches the middle name with
   `_wcsnicmp(..., L"Pattern", 7)` for `.Replace`, while the plain pattern section needs the exact name (`:2972`).
 - **Fix:** `src/scanner.c`, `scan_for_regex_suffix` accepts a word starting with `pattern` before a `.`. No node changes.
 - **Test:** `test/corpus/xxmi.txt`, "Replace sections under any Pattern-prefixed parent".
