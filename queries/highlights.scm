@@ -68,8 +68,7 @@
     (namespace) @namespace
   ])
 
-(conditional_include_statement
-  (condition_key) @variable.other.member)
+(condition_key) @variable.other.member
 
 ; Header
 (_
@@ -142,6 +141,11 @@
 (property_access_expression
   (resource_property) @variable.other.member
   !arguments)
+
+(slot_expression
+  (slot_type) @variable.builtin)
+
+(bind_flag) @constant.builtin
 
 (ini_parameter) @variable.parameter.builtin
 
@@ -240,6 +244,14 @@
 
 (_
   operator: _ @operator)
+
+(static_unary_expression
+  [
+    "-"
+    "+"
+    "!"
+    "~"
+  ] @operator)
 
 (field_expression
   [

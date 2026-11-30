@@ -519,7 +519,7 @@ static const char * const ts_symbol_names[] = {
   [anon_sym_COLON_DASH] = ":-",
   [anon_sym_COLON_PLUS] = ":+",
   [sym_resource_format] = "resource_format",
-  [sym__resource_format] = "_resource_format",
+  [sym__resource_format] = "resource_format",
   [sym_bind_flag] = "bind_flag",
   [aux_sym_shader_semantic_token1] = "shader_semantic_token1",
   [aux_sym_shader_semantic_token2] = "shader_semantic_token2",
@@ -893,7 +893,7 @@ static const TSSymbol ts_symbol_map[] = {
   [anon_sym_COLON_DASH] = anon_sym_COLON_DASH,
   [anon_sym_COLON_PLUS] = anon_sym_COLON_PLUS,
   [sym_resource_format] = sym_resource_format,
-  [sym__resource_format] = sym__resource_format,
+  [sym__resource_format] = sym_resource_format,
   [sym_bind_flag] = sym_bind_flag,
   [aux_sym_shader_semantic_token1] = aux_sym_shader_semantic_token1,
   [aux_sym_shader_semantic_token2] = aux_sym_shader_semantic_token2,
@@ -1622,7 +1622,7 @@ static const TSSymbolMetadata ts_symbol_metadata[] = {
     .named = true,
   },
   [sym__resource_format] = {
-    .visible = false,
+    .visible = true,
     .named = true,
   },
   [sym_bind_flag] = {
@@ -4928,25 +4928,27 @@ static const TSSymbol ts_supertype_symbols[SUPERTYPE_COUNT] = {
 };
 
 static const TSMapSlice ts_supertype_map_slices[] = {
-  [sym_identifier] = {.index = 0, .length = 7},
-  [sym_instruction_statement] = {.index = 7, .length = 17},
-  [sym_list_expression] = {.index = 24, .length = 4},
-  [sym_operational_expression] = {.index = 28, .length = 9},
-  [sym_primary_statement] = {.index = 37, .length = 5},
-  [sym_section] = {.index = 42, .length = 9},
-  [sym_static_operational_expression] = {.index = 51, .length = 8},
+  [sym_identifier] = {.index = 0, .length = 9},
+  [sym_instruction_statement] = {.index = 9, .length = 17},
+  [sym_list_expression] = {.index = 26, .length = 4},
+  [sym_operational_expression] = {.index = 30, .length = 9},
+  [sym_primary_statement] = {.index = 39, .length = 5},
+  [sym_section] = {.index = 44, .length = 9},
+  [sym_static_operational_expression] = {.index = 53, .length = 8},
 };
 
 static const TSSymbol ts_supertype_map_entries[] = {
   [0] =
+    sym__resource_format,
     sym_bind_flag,
     sym_ini_parameter,
     sym_named_variable,
     sym_pooled_variable,
+    sym_resource_format,
     sym_runtime_parameter,
     sym_scissor_rectangle,
     sym_shader_identifier,
-  [7] =
+  [9] =
     sym_analysis_instruction,
     sym_check_texture_override_instruction,
     sym_clear_instruction,
@@ -4964,12 +4966,12 @@ static const TSSymbol ts_supertype_map_entries[] = {
     sym_special_instruction,
     sym_stereo_instruction,
     sym_store_instruction,
-  [24] =
+  [26] =
     sym_blend_expression,
     sym_frame_analysis_option_list,
     sym_marking_actions_option_list,
     sym_resource_data_array_expression,
-  [28] =
+  [30] =
     aux_sym__static_value_token1,
     sym_binary_expression,
     sym_builtin_function,
@@ -4979,13 +4981,13 @@ static const TSSymbol ts_supertype_map_entries[] = {
     sym_runtime_parameter,
     sym_static_runtime_parameter,
     sym_unary_expression,
-  [37] =
+  [39] =
     sym_assignment_statement,
     sym_conditional_statement,
     sym_instruction_statement,
     sym_local_declaration,
     sym_local_initialisation,
-  [42] =
+  [44] =
     sym_commandlist_section,
     sym_constants_section,
     sym_key_section,
@@ -4995,7 +4997,7 @@ static const TSSymbol ts_supertype_map_entries[] = {
     sym_shader_regex_declarations_section,
     sym_shader_regex_pattern_section,
     sym_shader_regex_replace_section,
-  [51] =
+  [53] =
     aux_sym__static_value_token1,
     sym_named_variable,
     sym_numeric_constant,

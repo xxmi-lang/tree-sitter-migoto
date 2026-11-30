@@ -6318,8 +6318,13 @@
           "name": "ini_parameter"
         },
         {
-          "type": "SYMBOL",
-          "name": "_resource_format"
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_resource_format"
+          },
+          "named": true,
+          "value": "resource_format"
         },
         {
           "type": "SYMBOL",

@@ -1216,7 +1216,7 @@ export default grammar({
     identifier: $ => choice(
       $._scalar_variable,
       $.ini_parameter,
-      $._resource_format,
+      alias($._resource_format, $.resource_format),
       $.bind_flag,
       $.shader_identifier,
       $.scissor_rectangle,

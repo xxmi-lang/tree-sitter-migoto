@@ -312,3 +312,14 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `_wcsnicmp(..., L"Pattern", 7)` for `.Replace`, while the plain pattern section needs the exact name (`:2972`).
 - **Fix:** `src/scanner.c`, `scan_for_regex_suffix` accepts a word starting with `pattern` before a `.`. No node changes.
 - **Test:** `test/corpus/xxmi.txt`, "Replace sections under any Pattern-prefixed parent".
+
+### 24. Highlight coverage for operators, slots, flags and formats
+
+- **Before:** `highlights.scm` left unscoped the unary operator of static expressions (`condition = !$a` in
+  `[Include]`), the `ps-t[..]` slot of `checktextureoverride`, `D3D11_BIND_*` flags, `DXGI_FORMAT_*` operands
+  and the `condition` key outside `[Include]`.
+- **Fix:** `queries/highlights.scm` captures them. `grammar.js`, `identifier` aliases its hidden
+  `_resource_format` token to `resource_format` so the query can reach it.
+- **Node types:** `identifier` now holds a named `resource_format` child for `DXGI_FORMAT_*` operands (it was an empty
+  node). No xxmi-lang code reads `identifier`, `resource_format` or `bind_flag`.
+- **Test:** `test/corpus/xxmi.txt`, "DXGI format and bind flag operands end at identifier characters" (expected output updated).

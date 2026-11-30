@@ -75,10 +75,12 @@ $is_rt = ($flags & D3D11_BIND_RENDER_TARGET) != 0
               (binary_expression
                 (binary_expression
                   (named_variable
-                    (variable_identifier)))
+                    (variable_identifier))
+                  (resource_format))
                 (binary_expression
                   (named_variable
-                    (variable_identifier))))))
+                    (variable_identifier))
+                  (resource_format)))))
           (block
             (assignment_statement
               (named_variable

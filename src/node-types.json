@@ -20,6 +20,10 @@
         "named": true
       },
       {
+        "type": "resource_format",
+        "named": true
+      },
+      {
         "type": "runtime_parameter",
         "named": true
       },
