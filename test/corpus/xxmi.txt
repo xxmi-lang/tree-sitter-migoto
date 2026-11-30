@@ -1406,3 +1406,93 @@ XXMI: hyphen in a nested namespace segment (CommandList.cpp NamespaceScanner)
 $a = $\ns\mod-x\var
 
 ---
+
+====
+XXMI: hyphens and spaces in pool variable names (CommandList.cpp FindResourceCopyTargetTokenEnd)
+====
+
+[CommandList.Run]
+$Pool\Mod-Name\Foo[$i] = 1
+$a = $Pool\ns\chars_UTF-8[$index]
+$b = $PoolFoo-Bar[$index] + 1
+$Pool\my mod\Foo[$i] = 1
+$c = $Pool\my mod\ns\Foo[0] - $PoolFoo[1]
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier)))))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier))))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (named_variable
+                  (variable_identifier)))))
+          (numeric_constant)))
+      (assignment_statement
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier)))))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (namespace)
+              (section_identifier)
+              (index_expression
+                (numeric_constant))))
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (numeric_constant)))))))))
+
+====
+XXMI: space outside the namespace ends a pool variable (CommandList.cpp FindResourceCopyTargetTokenEnd)
+:error
+====
+
+[CommandList.Run]
+$a = $Pool Foo[$i]
+
+---

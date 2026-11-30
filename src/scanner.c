@@ -785,8 +785,34 @@ static inline bool scan_not_pooled_variable_lookahead(Scanner *scanner, TSLexer 
         // fprintf(stderr, "[Lykare]: first 4 chars matched 'pool', checking for index expression\n");
 
         bool tmp = false;
+        // FindResourceCopyTargetTokenEnd: the first namespace segment takes any character,
+        // including spaces and `[`, and hyphens are part of the name
+        bool in_namespace_parent = false;
+        bool seen_namespace = false;
 
         for (;;) {
+            if (in_namespace_parent) {
+                if (is_eof(lexer) || lookahead == '\n') {
+                    break;
+                }
+
+                if (lookahead == '\\') {
+                    in_namespace_parent = false;
+                }
+
+                consume(lexer);
+                lookahead = lexer->lookahead;
+                continue;
+            }
+
+            if (lookahead == '\\' && !seen_namespace) {
+                in_namespace_parent = true;
+                seen_namespace = true;
+                consume(lexer);
+                lookahead = lexer->lookahead;
+                continue;
+            }
+
             if (lookahead == '[') {
                 res = false;
                 break;
@@ -807,7 +833,6 @@ static inline bool scan_not_pooled_variable_lookahead(Scanner *scanner, TSLexer 
             case '^':
             case '(':
             case ')':
-            case '-':
             case '!':
                 tmp = true;
                 break;

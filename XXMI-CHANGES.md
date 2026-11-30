@@ -274,3 +274,18 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   Spaces in the parent segment already worked.
 - **Test:** `test/corpus/xxmi.txt`, "hyphen in the first namespace segment" and "hyphen in a nested namespace
   segment" (still an error, as in the DLL).
+
+### 21. Hyphens and spaces in `$Pool` variable names
+
+- **Construct:** `$a = $Pool\ns\chars_UTF-8[$index]`, `$PoolFoo-Bar[$i] = 1`, `$Pool\my mod\Foo[$i] = 1`,
+  `$Pool\Mod-Name\Foo[$i]`. All were read as plain variables followed by garbage.
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:5128` (the "loose pool variable identifier
+  match with hyphens, brackets and UTF-8", with the example `$Pool\path like\namespace\chars_UTF-8[$index]`)
+  takes the token end from `FindResourceCopyTargetTokenEnd` (`:4268`): hyphens are name characters, a
+  `->` is part of the token, and the first namespace segment (from the first backslash) may hold any
+  character, spaces included. Whitespace elsewhere ends the token.
+- **Fix:** `src/scanner.c`, `scan_not_pooled_variable_lookahead` (the lookahead that decides whether
+  `$Pool...` is a pool variable) no longer stops at `-` and reads the first namespace segment unconditionally.
+  Pool operands without `$` already took hyphens and spaces.
+- **Test:** `test/corpus/xxmi.txt`, "hyphens and spaces in pool variable names" and "space outside the
+  namespace ends a pool variable".
