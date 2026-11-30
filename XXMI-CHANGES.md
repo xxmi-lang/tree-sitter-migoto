@@ -248,20 +248,28 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "decimal literals with an exponent or a bare point" and "decimal exponent
   needs digits".
 
-### 19. Semantic names as member arguments
+### 19. Layout overrides and semantic names as member arguments
 
-- **Construct:** `vb0->ElementFormat(BLENDINDICES, 0)`, `vb0->ElementOffset("POSITION", 0)`; the DLL's own
-  comment uses the first form.
-- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:8717` `ParseTargetMember` declares
-  `->ElementFormat` and `->ElementOffset` with arguments (`String`, `Unsigned`);
-  `SyntaxTarget::ParseMemberArguments` (`:8463`) reads the `String` as one argument token, so it is a bare
-  word or a quoted string, and the index as an expression.
-- **Fix:** `grammar.js`, `arguments` accepts `string`, and the D3D9 `shader_semantic` names no longer need a
-  trailing index (`POSITION` is `POSITION0`). No new node type.
-- **Test:** `test/corpus/xxmi.txt`, "ElementFormat and ElementOffset take a semantic name" and "member argument
-  string must close".
-- **Limit:** a bare name that is no HLSL semantic (the DLL takes `[A-Z_0-9]` up to 256 characters,
-  `parse_layout_operation`) must be quoted; a bare word is not accepted in the general expression grammar.
+- **Construct:** `vb0->ElementFormat(BLENDINDICES, 0) = R16G16B16A16_FLOAT` and
+  `vb0->ElementOffset("POSITION", 0) = 12` as assignment targets; the DLL's own comment uses the first form.
+  Both members also parse as operands (`$a = vb0->ElementFormat(BLENDINDICES, 0)`).
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:10185` hands the target to
+  `parse_layout_operation` (`:9911`), the only place the two members take effect. It accepts a literal `vbN`
+  target only: no slot expression (`:9915`), no custom resource or pool, N from 0 to 31 (`:9046`). The
+  semantic name is one argument token, bare or quoted, of `[A-Z_0-9]` up to 256 characters (`:9953`); the
+  index is an expression. The value is a format name for `ElementFormat` (`:9928`) and a number read by
+  `wcstof` for `ElementOffset` (`:9942`).
+- **Operand form:** `ParseTargetMember` (`:8717`) declares both members with (`String`, `Unsigned`)
+  arguments for any resource target, so `CommandListOperand::parse_target` (`:6138`) takes them as operands
+  and the evaluator returns `0.0` for them (`:3231`). The DLL does not reject it, so the grammar accepts it.
+- **Fix:** `grammar.js`, two `assignment_statement` alternatives for the target forms, with the hidden
+  `_vertex_buffer_slot` (`vb0` to `vb31`, still a `buffer_variable`); `arguments` accepts `string`, and the
+  D3D9 `shader_semantic` names no longer need a trailing index (`POSITION` is `POSITION0`). No new node type.
+- **Test:** `test/corpus/xxmi.txt`, "ElementFormat and ElementOffset take a semantic name", "member argument
+  string must close", "ElementFormat and ElementOffset as assignment targets" and the layout override
+  negatives (other slots, custom resources, values of the wrong kind).
+- **Limit:** a bare name that is no HLSL semantic must be quoted; a bare word is not accepted in the general
+  expression grammar. The argument count and kinds are not checked, as for every other member.
 
 ### 20. Hyphen in the first namespace segment
 

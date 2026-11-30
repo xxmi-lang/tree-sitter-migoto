@@ -502,6 +502,10 @@
             "named": true
           },
           {
+            "type": "numeric_constant",
+            "named": true
+          },
+          {
             "type": "resource_format",
             "named": true
           }

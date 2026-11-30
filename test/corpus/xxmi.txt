@@ -1361,6 +1361,107 @@ $a = vb0->ElementFormat("POSITION, 0)
 ---
 
 ====
+XXMI: ElementFormat and ElementOffset as assignment targets (CommandList.cpp parse_layout_operation)
+====
+
+[CommandList.Run]
+vb0->ElementFormat(BLENDINDICES, 0) = R16G16B16A16_FLOAT
+vb12->ElementFormat("POSITION", $x + 1) = DXGI_FORMAT_R32G32B32_FLOAT
+vb31->elementoffset(TEXCOORD1, 0) = 12
+post vb0->ElementOffset(NORMAL, 0) = 0x10
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (resource_format))
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (string)
+          (binary_expression
+            (named_variable
+              (variable_identifier))
+            (numeric_constant)))
+        (resource_format))
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (numeric_constant))
+      (assignment_statement
+        (execution_modifier)
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (numeric_constant)))))
+
+====
+XXMI: layout override target must be a literal vb slot
+:error
+====
+
+[CommandList.Run]
+ps-t0->ElementFormat(POSITION, 0) = R32_FLOAT
+
+---
+
+====
+XXMI: layout override target stops at vb31
+:error
+====
+
+[CommandList.Run]
+vb32->ElementFormat(POSITION, 0) = R32_FLOAT
+
+---
+
+====
+XXMI: layout override target is not a custom resource
+:error
+====
+
+[CommandList.Run]
+ResourceFoo->ElementOffset(POSITION, 0) = 4
+
+---
+
+====
+XXMI: ElementFormat value must be a format
+:error
+====
+
+[CommandList.Run]
+vb0->ElementFormat(POSITION, 0) = ResourceFoo
+
+---
+
+====
+XXMI: ElementOffset value must be a number
+:error
+====
+
+[CommandList.Run]
+vb0->ElementOffset(POSITION, 0) = R32_FLOAT
+
+---
+
+====
 XXMI: hyphen in the first namespace segment (CommandList.cpp NamespaceScanner)
 ====
 

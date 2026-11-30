@@ -743,6 +743,29 @@ export default grammar({
           field('value', choice($.resource_format, $.integer)),
           $._newline,
         ),
+        // XXMI: layout overrides (parse_layout_operation in CommandList.cpp) take a literal vb slot only
+        seq(
+          prec.left(PREC.SUFFIX, seq(
+            $._vertex_buffer_slot,
+            field('operator', '->'),
+            alias(/ElementFormat/i, $.resource_property),
+            field('arguments', $.arguments),
+          )),
+          '=',
+          field('value', $.resource_format),
+          $._newline,
+        ),
+        seq(
+          prec.left(PREC.SUFFIX, seq(
+            $._vertex_buffer_slot,
+            field('operator', '->'),
+            alias(/ElementOffset/i, $.resource_property),
+            field('arguments', $.arguments),
+          )),
+          '=',
+          field('value', $.numeric_constant),
+          $._newline,
+        ),
         seq(
           prec.left(PREC.SUFFIX, seq(
             $.shader_identifier,
@@ -1234,9 +1257,13 @@ export default grammar({
     ),
 
     _limited_language_variable: $ => choice(
-      alias(/(?:[vhdgpc]s-cb\d\d?|vb\d|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
+      alias(/(?:[vhdgpc]s-cb\d\d?|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
+      $._vertex_buffer_slot,
       alias(/(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
     ),
+
+    // XXMI: `vb0` to `vb31` (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, ParseTargetPipelineSlot in CommandList.cpp)
+    _vertex_buffer_slot: $ => alias(/vb(?:3[01]|[12]?\d)/i, $.buffer_variable),
 
     resource_identifier: $ => choice(
       token(/(?:this|(?:ini|stereo)params|cursor_(?:mask|color))/i),
