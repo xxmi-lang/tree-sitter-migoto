@@ -289,3 +289,18 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   Pool operands without `$` already took hyphens and spaces.
 - **Test:** `test/corpus/xxmi.txt`, "hyphens and spaces in pool variable names" and "space outside the
   namespace ends a pool variable".
+
+### 22. Spaces in directory and glob values
+
+- **Construct:** `include_recursive = My Mods`, `exclude_recursive = *Some Folder*`, `cache_directory = My Cache`.
+  Only values with a separator or an extension (`Some Folder\a b.ini`) parsed; a bare name with a space was
+  `free_text` followed by stray words.
+- **DLL source (v1.3.4, `9c6b40d5`):** a value is the rest of the line, trimmed at both ends only
+  (`IniHandler.cpp:568` `ParseIniStream`). `ParseIncludedIniFiles` (`:1512`) joins it to the namespace path and
+  opens it as a path (`include`, `include_recursive`); `exclude_recursive` goes through
+  `globbing_vector_to_regex`. Neither splits on spaces.
+- **Fix:** `grammar.js`, `_specific_directory_value` takes a new hidden `_spaced_free_text` (words separated by
+  blanks), aliased to `path_key_value` as the single-word form already is. A value with an extension and a
+  space (`a b.ini`) now reads as `path_key_value` instead of `file_key_value`: both fit and the tie goes to the
+  new rule; xxmi-lang reads neither.
+- **Test:** `test/corpus/xxmi.txt`, "spaces in directory and glob values of [Include]".

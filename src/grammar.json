@@ -1911,10 +1911,26 @@
           "value": "path_key_value"
         },
         {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_spaced_free_text"
+          },
+          "named": true,
+          "value": "path_key_value"
+        },
+        {
           "type": "SYMBOL",
           "name": "_path_value"
         }
       ]
+    },
+    "_spaced_free_text": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\\\\\/;=\"${}\\s]+(?:[ \\t]+[^\\\\\\/;=\"${}\\s]+)+"
+      }
     },
     "_directory_setting_statement_key": {
       "type": "ALIAS",

@@ -1496,3 +1496,43 @@ XXMI: space outside the namespace ends a pool variable (CommandList.cpp FindReso
 $a = $Pool Foo[$i]
 
 ---
+
+====
+XXMI: spaces in directory and glob values of [Include] (IniHandler.cpp ParseIncludedIniFiles)
+====
+
+[Include]
+include_recursive = My Mods
+exclude_recursive = *Some Folder*
+exclude_recursive = Some Folder
+include = Some Folder\a b.ini
+override_directory = My Cache
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value))))))

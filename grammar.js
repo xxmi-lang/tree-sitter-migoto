@@ -618,7 +618,15 @@ export default grammar({
 
     _specific_key_binding_value: $ => choice($.free_text, $.exception_character, $.key_binding_modifier, $.key_binding_expression),
 
-    _specific_directory_value: $ => choice(alias($.free_text, $.path_key_value), $._path_value),
+    // XXMI: the value is the rest of the line, so a directory name or glob may hold spaces
+    // (ParseIniStream trims only the ends; ParseIncludedIniFiles, globbing_vector_to_regex)
+    _specific_directory_value: $ => choice(
+      alias($.free_text, $.path_key_value),
+      alias($._spaced_free_text, $.path_key_value),
+      $._path_value,
+    ),
+
+    _spaced_free_text: _ => token(/[^\\\/;="${}\s]+(?:[ \t]+[^\\\/;="${}\s]+)+/),
 
     _directory_setting_statement_key: $ =>
       // path/file only keys:
