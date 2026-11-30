@@ -6892,7 +6892,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[+-]?(inf|NaN)",
+            "value": "[+-]?(inf(?:inity)?|NaN)",
             "flags": "i"
           },
           "named": true,
@@ -6924,7 +6924,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "[+-]?(inf|NaN)",
+            "value": "[+-]?(inf(?:inity)?|NaN)",
             "flags": "i"
           },
           "named": true,
@@ -6943,15 +6943,7 @@
           "type": "TOKEN",
           "content": {
             "type": "PATTERN",
-            "value": "[+-]?\\d+(\\.\\d+(e[-+]\\d+)?)?",
-            "flags": "i"
-          }
-        },
-        {
-          "type": "TOKEN",
-          "content": {
-            "type": "PATTERN",
-            "value": "[+-]?\\.\\d+",
+            "value": "[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?",
             "flags": "i"
           }
         },

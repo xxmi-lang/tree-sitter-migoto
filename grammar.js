@@ -1364,20 +1364,21 @@ export default grammar({
 
     _static_value: $ => choice(
       alias($.static_runtime_parameter, $.runtime_parameter),
-      alias(/[+-]?(inf|NaN)/i, $.language_constant),
+      alias(/[+-]?(inf(?:inity)?|NaN)/i, $.language_constant),
       $.numeric_constant,
       $.named_variable,
     ),
 
     _limited_static_value: $ => choice(
       alias($.static_runtime_parameter, $.runtime_parameter),
-      alias(/[+-]?(inf|NaN)/i, $.language_constant),
+      alias(/[+-]?(inf(?:inity)?|NaN)/i, $.language_constant),
       $.numeric_constant,
     ),
 
     numeric_constant: _ => choice(
-      token(/[+-]?\d+(\.\d+(e[-+]\d+)?)?/i),
-      token(/[+-]?\.\d+/i), // apparently 3dmigoto allows floats of the form -.56 and the like
+      // XXMI: decimal literals are whatever wcstof reads (ParseFloatToken, CommandList.cpp): `1.`, `.5`, `1e3`, `2E-5`.
+      // 3dmigoto also allows floats of the form -.56 and the like
+      token(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i),
       // XXMI: hex integers and hex floats go through wcstof, binary through ParseBinaryLiterals
       // (ParseFloatToken, CommandList.cpp). Only a lowercase `0b` prefix and 1 to 64 digits parse.
       token(/[+-]?0x(?:[0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)(?:p[-+]?\d+)?/i),

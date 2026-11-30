@@ -1218,3 +1218,70 @@ preset = Foo
         (instruction)
         (preset_section_identifier
           (section_identifier))))))
+
+====
+XXMI: decimal literals with an exponent or a bare point (CommandList.cpp ParseFloatToken)
+====
+
+[CommandList.Run]
+local $a = 1e3
+local $b = 2E5 + .5e2
+local $c = 1.5e3 * 1e-3
+local $d = 1. + 1.e2
+$e = -.5E+1
+
+[Constants]
+global $f = infinity
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))))
+  (constants_section
+    (constants_section_header
+      (header_identifier))
+    (constants_section_body
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (language_constant)))))
+
+====
+XXMI: decimal exponent needs digits (CommandList.cpp ParseFloatToken)
+:error
+====
+
+[CommandList.Run]
+local $a = 1e
+
+---

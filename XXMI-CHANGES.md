@@ -234,3 +234,16 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "preset instruction in a command list".
 - **Limit:** after `preset =`, a `Preset` prefix or a namespace is not split off: the whole value is one
   `section_identifier` (`preset_prefix` and `namespace` appear only in the `run =` style).
+
+### 18. Decimal literals as `wcstof` reads them
+
+- **Construct:** `1e3`, `2E-5`, `.5e2`, `1.`, `1.e2`, and `infinity` in `[Constants]`; the grammar needed a
+  fraction after the point and a signed exponent.
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:4353` `ParseFloatToken` hands a literal that
+  starts at a digit or `.` (`:5096`) to `wcstof`: digits with an optional point, or a point and digits, then
+  an exponent whose sign is optional and whose digits are required (`1e` leaves a stray `e`).
+  `IniHandler.cpp:1179` `ParseFloatValue` does the same for `[Constants]` values, so `infinity` works there.
+- **Fix:** `grammar.js`, one regex for the decimal alternative of `numeric_constant` (no new node), and
+  `language_constant` takes `infinity`.
+- **Test:** `test/corpus/xxmi.txt`, "decimal literals with an exponent or a bare point" and "decimal exponent
+  needs digits".
