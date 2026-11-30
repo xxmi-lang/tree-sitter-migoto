@@ -262,3 +262,15 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   string must close".
 - **Limit:** a bare name that is no HLSL semantic (the DLL takes `[A-Z_0-9]` up to 256 characters,
   `parse_layout_operation`) must be quoted; a bare word is not accepted in the general expression grammar.
+
+### 20. Hyphen in the first namespace segment
+
+- **Construct:** `$\Mod-Name\var = 1`, `$a = $\Mod-Name\var - 1`; the namespace scan ended at `-`.
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:4167` `NamespaceScanner`: the parent
+  namespace segment (between the first and second `\`) "may contain arbitrary characters"; nested segments take
+  identifier characters and periods only, "hyphens are excluded because they may be interpreted as the minus
+  operator". The final name is `[a-z_0-9]+`.
+- **Fix:** `src/scanner.c`, `scan_namespace_res_body` continues over `-` until it has seen a closing backslash.
+  Spaces in the parent segment already worked.
+- **Test:** `test/corpus/xxmi.txt`, "hyphen in the first namespace segment" and "hyphen in a nested namespace
+  segment" (still an error, as in the DLL).

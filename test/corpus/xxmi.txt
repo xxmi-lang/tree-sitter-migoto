@@ -1357,3 +1357,52 @@ XXMI: member argument string must close (CommandList.cpp ParseMemberArguments)
 $a = vb0->ElementFormat("POSITION, 0)
 
 ---
+
+====
+XXMI: hyphen in the first namespace segment (CommandList.cpp NamespaceScanner)
+====
+
+[CommandList.Run]
+$\Mod-Name\var = 1
+$a = $\Mod-Name\var - 1
+$b = $\my-mod\var-1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (named_variable
+          (namespace)
+          (variable_identifier))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (named_variable
+            (namespace)
+            (variable_identifier))
+          (numeric_constant)))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (named_variable
+            (namespace)
+            (variable_identifier))
+          (numeric_constant))))))
+
+====
+XXMI: hyphen in a nested namespace segment (CommandList.cpp NamespaceScanner)
+:error
+====
+
+[CommandList.Run]
+$a = $\ns\mod-x\var
+
+---

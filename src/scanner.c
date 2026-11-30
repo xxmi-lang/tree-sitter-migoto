@@ -293,11 +293,18 @@ static bool scan_namespace_res_body(TSLexer *lexer, bool probe) {
             }
             consume(lexer);
             break;
+        case '-':
+            // The first namespace segment takes any character (NamespaceScanner, ParsingParent):
+            // a hyphen only ends the name once a closing backslash was seen
+            consume(lexer);
+            if (found_end) {
+                return true;
+            }
+            break;
         case '=':
         case '&':
         case '|':
         case '+':
-        case '-':
         case '/':
         case '*':
         case '<':
