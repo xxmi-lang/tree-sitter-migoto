@@ -75,10 +75,12 @@ $is_rt = ($flags & D3D11_BIND_RENDER_TARGET) != 0
               (binary_expression
                 (binary_expression
                   (named_variable
-                    (variable_identifier)))
+                    (variable_identifier))
+                  (resource_format))
                 (binary_expression
                   (named_variable
-                    (variable_identifier))))))
+                    (variable_identifier))
+                  (resource_format)))))
           (block
             (assignment_statement
               (named_variable
@@ -1114,3 +1116,556 @@ dump = ResourceTrace
         (custom_resource
           (resource_prefix)
           (section_identifier))))))
+
+====
+XXMI: any number of declaration flags in any order (IniHandler.cpp ParseConstants)
+====
+
+[Constants]
+global persist locked $a = 1
+locked persist global $b
+persist global locked $c = 2
+persist locked global $d
+
+---
+
+(document
+  (constants_section
+    (constants_section_header
+      (header_identifier))
+    (constants_section_body
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (global_declaration
+        (named_variable
+          (variable_identifier)))
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (global_declaration
+        (named_variable
+          (variable_identifier))))))
+
+====
+XXMI: declaration flags need global (IniHandler.cpp ParseConstants)
+:error
+====
+
+[Constants]
+persist locked $a = 1
+
+---
+
+====
+XXMI: preset instruction in a command list (CommandList.cpp ParseCommandListGeneralCommands, ParsePreset)
+====
+
+[CommandListA]
+preset = Foo
+preset = PresetFoo
+pre preset = Preset\ns\Foo
+post exclude_preset = Foo
+PoolBar = null
+
+[TextureOverrideB]
+hash = 12345678
+preset = Foo
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (execution_modifier)
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (execution_modifier)
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (assignment_statement
+        (resource_pool
+          (resource_prefix)
+          (section_identifier))
+        (resource_usage_expression
+          (resource_identifier
+            (null))))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (free_text)))
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier))))))
+
+====
+XXMI: decimal literals with an exponent or a bare point (CommandList.cpp ParseFloatToken)
+====
+
+[CommandList.Run]
+local $a = 1e3
+local $b = 2E5 + .5e2
+local $c = 1.5e3 * 1e-3
+local $d = 1. + 1.e2
+$e = -.5E+1
+
+[Constants]
+global $f = infinity
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (local_initialisation
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))))
+  (constants_section
+    (constants_section_header
+      (header_identifier))
+    (constants_section_body
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (language_constant)))))
+
+====
+XXMI: decimal exponent needs digits (CommandList.cpp ParseFloatToken)
+:error
+====
+
+[CommandList.Run]
+local $a = 1e
+
+---
+
+====
+XXMI: ElementFormat and ElementOffset take a semantic name (CommandList.cpp ParseMemberArguments)
+====
+
+[CommandList.Run]
+$a = vb0->ElementFormat(BLENDINDICES, 0)
+$b = vb0->ElementFormat("POSITION", 0)
+$c = vb0->ElementOffset(BLENDWEIGHT, $x)
+$d = PoolVb[0]->ElementOffset(TEXCOORD1, 0) + 4
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (shader_semantic)
+            (numeric_constant))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (string)
+            (numeric_constant))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (buffer_variable)
+          (resource_property)
+          (arguments
+            (shader_semantic)
+            (named_variable
+              (variable_identifier)))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (property_access_expression
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (numeric_constant)))
+            (resource_property)
+            (arguments
+              (shader_semantic)
+              (numeric_constant)))
+          (numeric_constant))))))
+
+====
+XXMI: member argument string must close (CommandList.cpp ParseMemberArguments)
+:error
+====
+
+[CommandList.Run]
+$a = vb0->ElementFormat("POSITION, 0)
+
+---
+
+====
+XXMI: ElementFormat and ElementOffset as assignment targets (CommandList.cpp parse_layout_operation)
+====
+
+[CommandList.Run]
+vb0->ElementFormat(BLENDINDICES, 0) = R16G16B16A16_FLOAT
+vb12->ElementFormat("POSITION", $x + 1) = DXGI_FORMAT_R32G32B32_FLOAT
+vb31->elementoffset(TEXCOORD1, 0) = 12
+post vb0->ElementOffset(NORMAL, 0) = 0x10
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (resource_format))
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (string)
+          (binary_expression
+            (named_variable
+              (variable_identifier))
+            (numeric_constant)))
+        (resource_format))
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (numeric_constant))
+      (assignment_statement
+        (execution_modifier)
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (numeric_constant)))))
+
+====
+XXMI: layout override target must be a literal vb slot
+:error
+====
+
+[CommandList.Run]
+ps-t0->ElementFormat(POSITION, 0) = R32_FLOAT
+
+---
+
+====
+XXMI: layout override target stops at vb31
+:error
+====
+
+[CommandList.Run]
+vb32->ElementFormat(POSITION, 0) = R32_FLOAT
+
+---
+
+====
+XXMI: layout override target is not a custom resource
+:error
+====
+
+[CommandList.Run]
+ResourceFoo->ElementOffset(POSITION, 0) = 4
+
+---
+
+====
+XXMI: ElementFormat value must be a format
+:error
+====
+
+[CommandList.Run]
+vb0->ElementFormat(POSITION, 0) = ResourceFoo
+
+---
+
+====
+XXMI: ElementOffset value must be a number
+:error
+====
+
+[CommandList.Run]
+vb0->ElementOffset(POSITION, 0) = R32_FLOAT
+
+---
+
+====
+XXMI: hyphen in the first namespace segment (CommandList.cpp NamespaceScanner)
+====
+
+[CommandList.Run]
+$\Mod-Name\var = 1
+$a = $\Mod-Name\var - 1
+$b = $\my-mod\var-1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (named_variable
+          (namespace)
+          (variable_identifier))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (named_variable
+            (namespace)
+            (variable_identifier))
+          (numeric_constant)))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (named_variable
+            (namespace)
+            (variable_identifier))
+          (numeric_constant))))))
+
+====
+XXMI: hyphen in a nested namespace segment (CommandList.cpp NamespaceScanner)
+:error
+====
+
+[CommandList.Run]
+$a = $\ns\mod-x\var
+
+---
+
+====
+XXMI: hyphens and spaces in pool variable names (CommandList.cpp FindResourceCopyTargetTokenEnd)
+====
+
+[CommandList.Run]
+$Pool\Mod-Name\Foo[$i] = 1
+$a = $Pool\ns\chars_UTF-8[$index]
+$b = $PoolFoo-Bar[$index] + 1
+$Pool\my mod\Foo[$i] = 1
+$c = $Pool\my mod\ns\Foo[0] - $PoolFoo[1]
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier)))))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier))))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (named_variable
+                  (variable_identifier)))))
+          (numeric_constant)))
+      (assignment_statement
+        (pooled_variable
+          (resource_pool
+            (resource_prefix)
+            (namespace)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier)))))
+        (numeric_constant))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (binary_expression
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (namespace)
+              (section_identifier)
+              (index_expression
+                (numeric_constant))))
+          (pooled_variable
+            (resource_pool
+              (resource_prefix)
+              (section_identifier)
+              (index_expression
+                (numeric_constant)))))))))
+
+====
+XXMI: space outside the namespace ends a pool variable (CommandList.cpp FindResourceCopyTargetTokenEnd)
+:error
+====
+
+[CommandList.Run]
+$a = $Pool Foo[$i]
+
+---
+
+====
+XXMI: spaces in directory and glob values of [Include] (IniHandler.cpp ParseIncludedIniFiles)
+====
+
+[Include]
+include_recursive = My Mods
+exclude_recursive = *Some Folder*
+exclude_recursive = Some Folder
+include = Some Folder\a b.ini
+override_directory = My Cache
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value))))))
+
+
+====
+XXMI: Replace sections under any Pattern-prefixed parent (IniHandler.cpp ParseShaderRegexSections)
+====
+
+[ShaderRegexFoo.Pattern]
+mov r0.x, l\(0\)
+
+[ShaderRegexFoo.PatternB.Replace]
+mov r0.x, l(1)
+
+---
+
+(document
+  (shader_regex_pattern_section
+    (shader_regex_pattern_header
+      (header_prefix)
+      (header_identifier))
+    (shader_regex_pattern_body
+      (regex_pattern)))
+  (shader_regex_replace_section
+    (shader_regex_replace_header
+      (header_prefix)
+      (header_identifier))
+    (shader_regex_replace_body
+      (regex_replace_line
+        (free_text)
+        (free_text)
+        (free_text)))))

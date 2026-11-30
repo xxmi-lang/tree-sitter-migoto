@@ -208,3 +208,126 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   option (`FrameAnalysisOptionNames`, `globals.h:197`) as the target, wherever it stands.
 - **Fix:** `grammar.js`, `dump_instruction_value_list` takes options before and after the target.
 - **Test:** `test/corpus/xxmi.txt`, "dump with options before the target".
+
+### 16. Any number of declaration flags
+
+- **Construct:** `global persist locked $a = 1`, `locked persist global $b`; the grammar took at most two
+  flags (`global` plus one of `persist`/`locked`).
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/IniHandler.cpp:2495` `ParseConstantsSection` reads the flags with
+  `parse_enum_option_string_prefix` over `VariableFlagNames` (`CommandList.h:126`), so `global`, `persist` and
+  `locked` combine in any order; a line without `global` is no declaration.
+- **Fix:** `grammar.js`, hidden `_global_flags` replaces the six two-flag rules. `global_declaration` and
+  `global_initialisation` keep their node names and fields.
+- **Test:** `test/corpus/xxmi.txt`, "any number of declaration flags" and "declaration flags need global".
+- **Limit:** the DLL also accepts a repeated flag (`global global`); not modeled.
+
+### 17. `preset = Foo` in command lists
+
+- **Construct:** `preset = Foo`, `preset = PresetFoo`, `exclude_preset = Foo` as a line of a command list;
+  it was a parse error in every command list section (it parsed in `[Key]` sections).
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:1296` `ParseCommandListGeneralCommands` takes
+  `preset` and `exclude_preset` under any command list; `ParsePreset` (`:1009`) accepts the value with or
+  without the `Preset` prefix, namespaced or not.
+- **Fix:** `src/scanner.c`, `scan_section_header_prefix` decided between `Preset` and `Pool` from the second
+  letter alone. At the start of a command list line only the pool prefix is valid, so `preset` was lexed as a
+  prefix the parser could not take. Each prefix is now only chosen when the grammar expects it.
+- **Test:** `test/corpus/xxmi.txt`, "preset instruction in a command list".
+- **Limit:** after `preset =`, a `Preset` prefix or a namespace is not split off: the whole value is one
+  `section_identifier` (`preset_prefix` and `namespace` appear only in the `run =` style).
+
+### 18. Decimal literals as `wcstof` reads them
+
+- **Construct:** `1e3`, `2E-5`, `.5e2`, `1.`, `1.e2`, and `infinity` in `[Constants]`; the grammar needed a
+  fraction after the point and a signed exponent.
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:4353` `ParseFloatToken` hands a literal that
+  starts at a digit or `.` (`:5100`) to `wcstof`: digits with an optional point, or a point and digits, then
+  an exponent whose sign is optional and whose digits are required (`1e` leaves a stray `e`).
+  `IniHandler.cpp:1179` `ParseFloatValue` does the same for `[Constants]` values, so `infinity` works there.
+- **Fix:** `grammar.js`, one regex for the decimal alternative of `numeric_constant` (no new node), and
+  `language_constant` takes `infinity`.
+- **Test:** `test/corpus/xxmi.txt`, "decimal literals with an exponent or a bare point" and "decimal exponent
+  needs digits".
+
+### 19. Layout overrides and semantic names as member arguments
+
+- **Construct:** `vb0->ElementFormat(BLENDINDICES, 0) = R16G16B16A16_FLOAT` and
+  `vb0->ElementOffset("POSITION", 0) = 12` as assignment targets; the DLL's own comment uses the first form.
+  Both members also parse as operands (`$a = vb0->ElementFormat(BLENDINDICES, 0)`).
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:10185` hands the target to
+  `parse_layout_operation` (`:9911`), the only place the two members take effect. It accepts a literal `vbN`
+  target only: no slot expression (`:9915`), no custom resource or pool, N from 0 to 31 (`:9046`). The
+  semantic name is one argument token, bare or quoted, of `[A-Z_0-9]` up to 256 characters (`:9953`); the
+  index is an expression. The value is a format name for `ElementFormat` (`:9928`) and a number read by
+  `wcstof` for `ElementOffset` (`:9942`).
+- **Operand form:** `ParseTargetMember` (`:8717`) declares both members with (`String`, `Unsigned`)
+  arguments for any resource target, so `CommandListOperand::parse_target` (`:6138`) takes them as operands
+  and the evaluator returns `0.0` for them (`:3231`). The DLL does not reject it, so the grammar accepts it.
+- **Fix:** `grammar.js`, two `assignment_statement` alternatives for the target forms, with the hidden
+  `_vertex_buffer_slot` (`vb0` to `vb31`, still a `buffer_variable`); `arguments` accepts `string`, and the
+  D3D9 `shader_semantic` names no longer need a trailing index (`POSITION` is `POSITION0`). No new node type.
+- **Test:** `test/corpus/xxmi.txt`, "ElementFormat and ElementOffset take a semantic name", "member argument
+  string must close", "ElementFormat and ElementOffset as assignment targets" and the layout override
+  negatives (other slots, custom resources, values of the wrong kind).
+- **Limit:** a bare name that is no HLSL semantic must be quoted; a bare word is not accepted in the general
+  expression grammar. The argument count and kinds are not checked, as for every other member.
+
+### 20. Hyphen in the first namespace segment
+
+- **Construct:** `$\Mod-Name\var = 1`, `$a = $\Mod-Name\var - 1`; the namespace scan ended at `-`.
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:4167` `NamespaceScanner`: the parent
+  namespace segment (between the first and second `\`) "may contain arbitrary characters"; nested segments take
+  identifier characters and periods only, "hyphens are excluded because they may be interpreted as the minus
+  operator". The final name is `[a-z_0-9]+`.
+- **Fix:** `src/scanner.c`, `scan_namespace_res_body` continues over `-` until it has seen a closing backslash.
+  Spaces in the parent segment already worked.
+- **Test:** `test/corpus/xxmi.txt`, "hyphen in the first namespace segment" and "hyphen in a nested namespace
+  segment" (still an error, as in the DLL).
+
+### 21. Hyphens and spaces in `$Pool` variable names
+
+- **Construct:** `$a = $Pool\ns\chars_UTF-8[$index]`, `$PoolFoo-Bar[$i] = 1`, `$Pool\my mod\Foo[$i] = 1`,
+  `$Pool\Mod-Name\Foo[$i]`. All were read as plain variables followed by garbage.
+- **DLL source (v1.3.4, `3f055399`):** `DirectX11/CommandList.cpp:5128` (the "loose pool variable identifier
+  match with hyphens, brackets and UTF-8", with the example `$Pool\path like\namespace\chars_UTF-8[$index]`)
+  takes the token end from `FindResourceCopyTargetTokenEnd` (`:4268`): hyphens are name characters, a
+  `->` is part of the token, and the first namespace segment (from the first backslash) may hold any
+  character, spaces included. Whitespace elsewhere ends the token.
+- **Fix:** `src/scanner.c`, `scan_not_pooled_variable_lookahead` (the lookahead that decides whether
+  `$Pool...` is a pool variable) no longer stops at `-` and reads the first namespace segment unconditionally.
+  Pool operands without `$` already took hyphens and spaces.
+- **Test:** `test/corpus/xxmi.txt`, "hyphens and spaces in pool variable names" and "space outside the
+  namespace ends a pool variable".
+
+### 22. Spaces in directory and glob values
+
+- **Construct:** `include_recursive = My Mods`, `exclude_recursive = *Some Folder*`, `cache_directory = My Cache`.
+  Only values with a separator or an extension (`Some Folder\a b.ini`) parsed; a bare name with a space was
+  `free_text` followed by stray words.
+- **DLL source (v1.3.4, `3f055399`):** a value is the rest of the line, trimmed at both ends only
+  (`IniHandler.cpp:568` `ParseIniStream`). `ParseIncludedIniFiles` (`:1510`) joins it to the namespace path and
+  opens it as a path (`include`, `include_recursive`); `exclude_recursive` goes through
+  `globbing_vector_to_regex`. Neither splits on spaces.
+- **Fix:** `grammar.js`, `_specific_directory_value` takes a new hidden `_spaced_free_text` (words separated by
+  blanks), aliased to `path_key_value` as the single-word form already is. A value with an extension and a
+  space (`a b.ini`) now reads as `path_key_value` instead of `file_key_value`: both fit and the tie goes to the
+  new rule; xxmi-lang reads neither.
+- **Test:** `test/corpus/xxmi.txt`, "spaces in directory and glob values of [Include]".
+
+### 23. Replace sections under any `Pattern`-prefixed parent
+
+- **Before:** `[ShaderRegexFoo.PatternB.Replace]` was read as a plain command list section, so its body errored.
+- **DLL source (v1.3.4, `3f055399`):** `ParseShaderRegexSections` (`IniHandler.cpp:2988`) matches the middle name with
+  `_wcsnicmp(..., L"Pattern", 7)` for `.Replace`, while the plain pattern section needs the exact name (`:2972`).
+- **Fix:** `src/scanner.c`, `scan_for_regex_suffix` accepts a word starting with `pattern` before a `.`. No node changes.
+- **Test:** `test/corpus/xxmi.txt`, "Replace sections under any Pattern-prefixed parent".
+
+### 24. Highlight coverage for operators, slots, flags and formats
+
+- **Before:** `highlights.scm` left unscoped the unary operator of static expressions (`condition = !$a` in
+  `[Include]`), the `ps-t[..]` slot of `checktextureoverride`, `D3D11_BIND_*` flags, `DXGI_FORMAT_*` operands
+  and the `condition` key outside `[Include]`.
+- **Fix:** `queries/highlights.scm` captures them. `grammar.js`, `identifier` aliases its hidden
+  `_resource_format` token to `resource_format` so the query can reach it.
+- **Node types:** `identifier` now holds a named `resource_format` child for `DXGI_FORMAT_*` operands (it was an empty
+  node). No xxmi-lang code reads `identifier`, `resource_format` or `bind_flag`.
+- **Test:** `test/corpus/xxmi.txt`, "DXGI format and bind flag operands end at identifier characters" (expected output updated).

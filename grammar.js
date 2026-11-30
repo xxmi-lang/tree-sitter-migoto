@@ -70,7 +70,7 @@ const dxgi_types_regex = new RustRegex(`(?xi)(?:DXGI_FORMAT_)?(?:
 )`);
 
 const hlsl_semantic_regex_d3d9up = new RustRegex(`(?xi)(?:
-  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d+|
+  (BINORMAL|BLENDINDICES|BLENDWEIGHT|COLOR|NORMAL|POSITION|TANGENT|TEXCOORD|TESSFACTOR|DEPTH)\\d*|
   POSITIONT|FOG|PSIZE\\d*|VFACE|VPOS
 )`);
 
@@ -618,7 +618,15 @@ export default grammar({
 
     _specific_key_binding_value: $ => choice($.free_text, $.exception_character, $.key_binding_modifier, $.key_binding_expression),
 
-    _specific_directory_value: $ => choice(alias($.free_text, $.path_key_value), $._path_value),
+    // XXMI: the value is the rest of the line, so a directory name or glob may hold spaces
+    // (ParseIniStream trims only the ends; ParseIncludedIniFiles, globbing_vector_to_regex)
+    _specific_directory_value: $ => choice(
+      alias($.free_text, $.path_key_value),
+      alias($._spaced_free_text, $.path_key_value),
+      $._path_value,
+    ),
+
+    _spaced_free_text: _ => token(/[^\\\/;="${}\s]+(?:[ \t]+[^\\\/;="${}\s]+)+/),
 
     _directory_setting_statement_key: $ =>
       // path/file only keys:
@@ -680,62 +688,22 @@ export default grammar({
       $._newline,
     ),
 
-    global_declaration: $ => choice(
-      $._global_transient_declaration,
-      $._global_persist_declaration,
-      $._global_locked_declaration,
-    ),
-
-    global_initialisation: $ => choice(
-      $._global_transient_initialisation,
-      $._global_persist_initialisation,
-      $._global_locked_initialisation,
-    ),
-
-    _global_transient_declaration: $ => seq(
+    // XXMI: any number of flags in any order (IniHandler.cpp, ParseConstants:
+    // parse_enum_option_string_prefix over VariableFlagNames; GLOBAL is required)
+    _global_flags: $ => seq(
+      repeat(choice(alias($._persist, 'persist'), alias($._locked, 'locked'))),
       alias($._global, 'global'),
+      repeat(choice(alias($._persist, 'persist'), alias($._locked, 'locked'))),
+    ),
+
+    global_declaration: $ => seq(
+      $._global_flags,
       field('variable', $.named_variable),
       $._newline,
     ),
 
-    _global_persist_declaration: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._persist, 'persist')),
-        seq(alias($._persist, 'persist'), alias($._global, 'global')),
-      ),
-      field('variable', $.named_variable),
-      $._newline,
-    ),
-
-    _global_locked_declaration: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._locked, 'locked')),
-        seq(alias($._locked, 'locked'), alias($._global, 'global')),
-      ),
-      field('variable', $.named_variable),
-      $._newline,
-    ),
-
-    _global_transient_initialisation: $ => seq(
-      alias($._global, 'global'),
-      $._static_initialisation,
-      $._newline,
-    ),
-
-    _global_persist_initialisation: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._persist, 'persist')),
-        seq(alias($._persist, 'persist'), alias($._global, 'global')),
-      ),
-      $._static_initialisation,
-      $._newline,
-    ),
-
-    _global_locked_initialisation: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._locked, 'locked')),
-        seq(alias($._locked, 'locked'), alias($._global, 'global')),
-      ),
+    global_initialisation: $ => seq(
+      $._global_flags,
       $._static_initialisation,
       $._newline,
     ),
@@ -773,6 +741,29 @@ export default grammar({
           )),
           '=',
           field('value', choice($.resource_format, $.integer)),
+          $._newline,
+        ),
+        // XXMI: layout overrides (parse_layout_operation in CommandList.cpp) take a literal vb slot only
+        seq(
+          prec.left(PREC.SUFFIX, seq(
+            $._vertex_buffer_slot,
+            field('operator', '->'),
+            alias(/ElementFormat/i, $.resource_property),
+            field('arguments', $.arguments),
+          )),
+          '=',
+          field('value', $.resource_format),
+          $._newline,
+        ),
+        seq(
+          prec.left(PREC.SUFFIX, seq(
+            $._vertex_buffer_slot,
+            field('operator', '->'),
+            alias(/ElementOffset/i, $.resource_property),
+            field('arguments', $.arguments),
+          )),
+          '=',
+          field('value', $.numeric_constant),
           $._newline,
         ),
         seq(
@@ -1129,6 +1120,7 @@ export default grammar({
         choice(
           $._operational_expression,
           $.shader_semantic,
+          $.string,
           alias(/0x[a-f0-9]{1,16}/i, $.hex_integer),
         ),
         ',',
@@ -1247,7 +1239,7 @@ export default grammar({
     identifier: $ => choice(
       $._scalar_variable,
       $.ini_parameter,
-      $._resource_format,
+      alias($._resource_format, $.resource_format),
       $.bind_flag,
       $.shader_identifier,
       $.scissor_rectangle,
@@ -1265,9 +1257,13 @@ export default grammar({
     ),
 
     _limited_language_variable: $ => choice(
-      alias(/(?:[vhdgpc]s-cb\d\d?|vb\d|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
+      alias(/(?:[vhdgpc]s-cb\d\d?|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
+      $._vertex_buffer_slot,
       alias(/(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
     ),
+
+    // XXMI: `vb0` to `vb31` (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, ParseTargetPipelineSlot in CommandList.cpp)
+    _vertex_buffer_slot: $ => alias(/vb(?:3[01]|[12]?\d)/i, $.buffer_variable),
 
     resource_identifier: $ => choice(
       token(/(?:this|(?:ini|stereo)params|cursor_(?:mask|color))/i),
@@ -1404,20 +1400,21 @@ export default grammar({
 
     _static_value: $ => choice(
       alias($.static_runtime_parameter, $.runtime_parameter),
-      alias(/[+-]?(inf|NaN)/i, $.language_constant),
+      alias(/[+-]?(inf(?:inity)?|NaN)/i, $.language_constant),
       $.numeric_constant,
       $.named_variable,
     ),
 
     _limited_static_value: $ => choice(
       alias($.static_runtime_parameter, $.runtime_parameter),
-      alias(/[+-]?(inf|NaN)/i, $.language_constant),
+      alias(/[+-]?(inf(?:inity)?|NaN)/i, $.language_constant),
       $.numeric_constant,
     ),
 
     numeric_constant: _ => choice(
-      token(/[+-]?\d+(\.\d+(e[-+]\d+)?)?/i),
-      token(/[+-]?\.\d+/i), // apparently 3dmigoto allows floats of the form -.56 and the like
+      // XXMI: decimal literals are whatever wcstof reads (ParseFloatToken, CommandList.cpp): `1.`, `.5`, `1e3`, `2E-5`.
+      // 3dmigoto also allows floats of the form -.56 and the like
+      token(/[+-]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/i),
       // XXMI: hex integers and hex floats go through wcstof, binary through ParseBinaryLiterals
       // (ParseFloatToken, CommandList.cpp). Only a lowercase `0b` prefix and 1 to 64 digits parse.
       token(/[+-]?0x(?:[0-9a-f]+(?:\.[0-9a-f]*)?|\.[0-9a-f]+)(?:p[-+]?\d+)?/i),
