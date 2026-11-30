@@ -1156,3 +1156,65 @@ XXMI: declaration flags need global (IniHandler.cpp ParseConstants)
 persist locked $a = 1
 
 ---
+
+====
+XXMI: preset instruction in a command list (CommandList.cpp ParseCommandListGeneralCommands, ParsePreset)
+====
+
+[CommandListA]
+preset = Foo
+preset = PresetFoo
+pre preset = Preset\ns\Foo
+post exclude_preset = Foo
+PoolBar = null
+
+[TextureOverrideB]
+hash = 12345678
+preset = Foo
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (execution_modifier)
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (preset_instruction
+        (execution_modifier)
+        (instruction)
+        (preset_section_identifier
+          (section_identifier)))
+      (assignment_statement
+        (resource_pool
+          (resource_prefix)
+          (section_identifier))
+        (resource_usage_expression
+          (resource_identifier
+            (null))))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (free_text)))
+      (preset_instruction
+        (instruction)
+        (preset_section_identifier
+          (section_identifier))))))

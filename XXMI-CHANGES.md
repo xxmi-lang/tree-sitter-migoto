@@ -220,3 +220,17 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `global_initialisation` keep their node names and fields.
 - **Test:** `test/corpus/xxmi.txt`, "any number of declaration flags" and "declaration flags need global".
 - **Limit:** the DLL also accepts a repeated flag (`global global`); not modeled.
+
+### 17. `preset = Foo` in command lists
+
+- **Construct:** `preset = Foo`, `preset = PresetFoo`, `exclude_preset = Foo` as a line of a command list;
+  it was a parse error in every command list section (it parsed in `[Key]` sections).
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/CommandList.cpp:1296` `ParseCommandListGeneralCommands` takes
+  `preset` and `exclude_preset` under any command list; `ParsePreset` (`:1009`) accepts the value with or
+  without the `Preset` prefix, namespaced or not.
+- **Fix:** `src/scanner.c`, `scan_section_header_prefix` decided between `Preset` and `Pool` from the second
+  letter alone. At the start of a command list line only the pool prefix is valid, so `preset` was lexed as a
+  prefix the parser could not take. Each prefix is now only chosen when the grammar expects it.
+- **Test:** `test/corpus/xxmi.txt`, "preset instruction in a command list".
+- **Limit:** after `preset =`, a `Preset` prefix or a namespace is not split off: the whole value is one
+  `section_identifier` (`preset_prefix` and `namespace` appear only in the `run =` style).

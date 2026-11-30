@@ -520,12 +520,14 @@ callable:
                 // Perform an extra lookahead
                 array_push(&scanner->word, lexer->lookahead);
                 consume(lexer); // consume the 'p'
-                if (towlower(lexer->lookahead) == 'r') {
+                // A prefix only counts where the grammar expects it: `preset = Foo` at the start of
+                // a command list line is an instruction, and must reach the internal keyword lexer
+                if (towlower(lexer->lookahead) == 'r' && valid_symbols[PRESET_HEADER_PREFIX]) {
                     lexer->result_symbol = PRESET_HEADER_PREFIX;
                     target_term = "preset";
                     search_lengths[0] = 6;
                 }
-                else if (towlower(lexer->lookahead) == 'o') {
+                else if (towlower(lexer->lookahead) == 'o' && valid_symbols[RESOURCEPOOL_HEADER_PREFIX]) {
                     lexer->result_symbol = RESOURCEPOOL_HEADER_PREFIX;
                     target_term = "pool";
                     search_lengths[0] = 4;
