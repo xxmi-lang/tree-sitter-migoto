@@ -304,3 +304,11 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   space (`a b.ini`) now reads as `path_key_value` instead of `file_key_value`: both fit and the tie goes to the
   new rule; xxmi-lang reads neither.
 - **Test:** `test/corpus/xxmi.txt`, "spaces in directory and glob values of [Include]".
+
+### 23. Replace sections under any `Pattern`-prefixed parent
+
+- **Before:** `[ShaderRegexFoo.PatternB.Replace]` was read as a plain command list section, so its body errored.
+- **DLL source (v1.3.4, `9c6b40d5`):** `ParseShaderRegexSections` (`IniHandler.cpp:2988`) matches the middle name with
+  `_wcsnicmp(..., L"Pattern", 7)` for `.Replace`, while the plain pattern section needs the exact name (`:2972`).
+- **Fix:** `src/scanner.c`, `scan_for_regex_suffix` accepts a word starting with `pattern` before a `.`. No node changes.
+- **Test:** `test/corpus/xxmi.txt`, "Replace sections under any Pattern-prefixed parent".

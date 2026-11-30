@@ -1130,7 +1130,9 @@ static inline bool scan_for_regex_suffix(Scanner *scanner, TSLexer *lexer, const
 
                 strlwr(scanner->word.contents);
 
-                if (!strcmp(scanner->word.contents, "pattern")) {
+                // IniHandler.cpp:2988: the Replace parent only needs to start with "Pattern"
+                if (lexer->lookahead == '.' ? !strncmp(scanner->word.contents, "pattern", 7)
+                                            : !strcmp(scanner->word.contents, "pattern")) {
                     if (lexer->lookahead == '.') {
                         ss = REPSEARCH;
                         reset(scanner);

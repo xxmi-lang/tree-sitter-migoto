@@ -1536,3 +1536,33 @@ override_directory = My Cache
         (setting_statement_key)
         (setting_statement_value
           (path_key_value))))))
+
+
+====
+XXMI: Replace sections under any Pattern-prefixed parent (IniHandler.cpp ParseShaderRegexSections)
+====
+
+[ShaderRegexFoo.Pattern]
+mov r0.x, l\(0\)
+
+[ShaderRegexFoo.PatternB.Replace]
+mov r0.x, l(1)
+
+---
+
+(document
+  (shader_regex_pattern_section
+    (shader_regex_pattern_header
+      (header_prefix)
+      (header_identifier))
+    (shader_regex_pattern_body
+      (regex_pattern)))
+  (shader_regex_replace_section
+    (shader_regex_replace_header
+      (header_prefix)
+      (header_identifier))
+    (shader_regex_replace_body
+      (regex_replace_line
+        (free_text)
+        (free_text)
+        (free_text)))))
