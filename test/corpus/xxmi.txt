@@ -1114,3 +1114,45 @@ dump = ResourceTrace
         (custom_resource
           (resource_prefix)
           (section_identifier))))))
+
+====
+XXMI: any number of declaration flags in any order (IniHandler.cpp ParseConstants)
+====
+
+[Constants]
+global persist locked $a = 1
+locked persist global $b
+persist global locked $c = 2
+persist locked global $d
+
+---
+
+(document
+  (constants_section
+    (constants_section_header
+      (header_identifier))
+    (constants_section_body
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (global_declaration
+        (named_variable
+          (variable_identifier)))
+      (global_initialisation
+        (named_variable
+          (variable_identifier))
+        (numeric_constant))
+      (global_declaration
+        (named_variable
+          (variable_identifier))))))
+
+====
+XXMI: declaration flags need global (IniHandler.cpp ParseConstants)
+:error
+====
+
+[Constants]
+persist locked $a = 1
+
+---

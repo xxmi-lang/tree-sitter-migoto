@@ -2191,341 +2191,99 @@
         }
       ]
     },
+    "_global_flags": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_persist"
+                },
+                "named": false,
+                "value": "persist"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_locked"
+                },
+                "named": false,
+                "value": "locked"
+              }
+            ]
+          }
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_global"
+          },
+          "named": false,
+          "value": "global"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_persist"
+                },
+                "named": false,
+                "value": "persist"
+              },
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_locked"
+                },
+                "named": false,
+                "value": "locked"
+              }
+            ]
+          }
+        }
+      ]
+    },
     "global_declaration": {
-      "type": "CHOICE",
+      "type": "SEQ",
       "members": [
         {
           "type": "SYMBOL",
-          "name": "_global_transient_declaration"
+          "name": "_global_flags"
+        },
+        {
+          "type": "FIELD",
+          "name": "variable",
+          "content": {
+            "type": "SYMBOL",
+            "name": "named_variable"
+          }
         },
         {
           "type": "SYMBOL",
-          "name": "_global_persist_declaration"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_global_locked_declaration"
+          "name": "_newline"
         }
       ]
     },
     "global_initialisation": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_global_transient_initialisation"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_global_persist_initialisation"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_global_locked_initialisation"
-        }
-      ]
-    },
-    "_global_transient_declaration": {
       "type": "SEQ",
       "members": [
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_global"
-          },
-          "named": false,
-          "value": "global"
-        },
-        {
-          "type": "FIELD",
-          "name": "variable",
-          "content": {
-            "type": "SYMBOL",
-            "name": "named_variable"
-          }
-        },
-        {
           "type": "SYMBOL",
-          "name": "_newline"
-        }
-      ]
-    },
-    "_global_persist_declaration": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_persist"
-                  },
-                  "named": false,
-                  "value": "persist"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_persist"
-                  },
-                  "named": false,
-                  "value": "persist"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "FIELD",
-          "name": "variable",
-          "content": {
-            "type": "SYMBOL",
-            "name": "named_variable"
-          }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        }
-      ]
-    },
-    "_global_locked_declaration": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_locked"
-                  },
-                  "named": false,
-                  "value": "locked"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_locked"
-                  },
-                  "named": false,
-                  "value": "locked"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "FIELD",
-          "name": "variable",
-          "content": {
-            "type": "SYMBOL",
-            "name": "named_variable"
-          }
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        }
-      ]
-    },
-    "_global_transient_initialisation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_global"
-          },
-          "named": false,
-          "value": "global"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_static_initialisation"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        }
-      ]
-    },
-    "_global_persist_initialisation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_persist"
-                  },
-                  "named": false,
-                  "value": "persist"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_persist"
-                  },
-                  "named": false,
-                  "value": "persist"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_static_initialisation"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        }
-      ]
-    },
-    "_global_locked_initialisation": {
-      "type": "SEQ",
-      "members": [
-        {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_locked"
-                  },
-                  "named": false,
-                  "value": "locked"
-                }
-              ]
-            },
-            {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_locked"
-                  },
-                  "named": false,
-                  "value": "locked"
-                },
-                {
-                  "type": "ALIAS",
-                  "content": {
-                    "type": "SYMBOL",
-                    "name": "_global"
-                  },
-                  "named": false,
-                  "value": "global"
-                }
-              ]
-            }
-          ]
+          "name": "_global_flags"
         },
         {
           "type": "SYMBOL",

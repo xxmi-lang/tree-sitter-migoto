@@ -208,3 +208,15 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   option (`FrameAnalysisOptionNames`, `globals.h:197`) as the target, wherever it stands.
 - **Fix:** `grammar.js`, `dump_instruction_value_list` takes options before and after the target.
 - **Test:** `test/corpus/xxmi.txt`, "dump with options before the target".
+
+### 16. Any number of declaration flags
+
+- **Construct:** `global persist locked $a = 1`, `locked persist global $b`; the grammar took at most two
+  flags (`global` plus one of `persist`/`locked`).
+- **DLL source (v1.3.4, `9c6b40d5`):** `DirectX11/IniHandler.cpp:2498` `ParseConstants` reads the flags with
+  `parse_enum_option_string_prefix` over `VariableFlagNames` (`CommandList.h:125`), so `global`, `persist` and
+  `locked` combine in any order; a line without `global` is no declaration.
+- **Fix:** `grammar.js`, hidden `_global_flags` replaces the six two-flag rules. `global_declaration` and
+  `global_initialisation` keep their node names and fields.
+- **Test:** `test/corpus/xxmi.txt`, "any number of declaration flags" and "declaration flags need global".
+- **Limit:** the DLL also accepts a repeated flag (`global global`); not modeled.

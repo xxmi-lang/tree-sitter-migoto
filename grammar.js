@@ -680,62 +680,22 @@ export default grammar({
       $._newline,
     ),
 
-    global_declaration: $ => choice(
-      $._global_transient_declaration,
-      $._global_persist_declaration,
-      $._global_locked_declaration,
-    ),
-
-    global_initialisation: $ => choice(
-      $._global_transient_initialisation,
-      $._global_persist_initialisation,
-      $._global_locked_initialisation,
-    ),
-
-    _global_transient_declaration: $ => seq(
+    // XXMI: any number of flags in any order (IniHandler.cpp, ParseConstants:
+    // parse_enum_option_string_prefix over VariableFlagNames; GLOBAL is required)
+    _global_flags: $ => seq(
+      repeat(choice(alias($._persist, 'persist'), alias($._locked, 'locked'))),
       alias($._global, 'global'),
+      repeat(choice(alias($._persist, 'persist'), alias($._locked, 'locked'))),
+    ),
+
+    global_declaration: $ => seq(
+      $._global_flags,
       field('variable', $.named_variable),
       $._newline,
     ),
 
-    _global_persist_declaration: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._persist, 'persist')),
-        seq(alias($._persist, 'persist'), alias($._global, 'global')),
-      ),
-      field('variable', $.named_variable),
-      $._newline,
-    ),
-
-    _global_locked_declaration: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._locked, 'locked')),
-        seq(alias($._locked, 'locked'), alias($._global, 'global')),
-      ),
-      field('variable', $.named_variable),
-      $._newline,
-    ),
-
-    _global_transient_initialisation: $ => seq(
-      alias($._global, 'global'),
-      $._static_initialisation,
-      $._newline,
-    ),
-
-    _global_persist_initialisation: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._persist, 'persist')),
-        seq(alias($._persist, 'persist'), alias($._global, 'global')),
-      ),
-      $._static_initialisation,
-      $._newline,
-    ),
-
-    _global_locked_initialisation: $ => seq(
-      choice(
-        seq(alias($._global, 'global'), alias($._locked, 'locked')),
-        seq(alias($._locked, 'locked'), alias($._global, 'global')),
-      ),
+    global_initialisation: $ => seq(
+      $._global_flags,
       $._static_initialisation,
       $._newline,
     ),
