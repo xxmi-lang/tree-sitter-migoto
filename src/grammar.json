@@ -1649,6 +1649,16 @@
                     },
                     "named": true,
                     "value": "setting_statement_key"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "PATTERN",
+                      "value": "filename|user_config|proxy_d3d11|target|module|launch",
+                      "flags": "i"
+                    },
+                    "named": true,
+                    "value": "setting_statement_key"
                   }
                 ]
               }
@@ -1861,6 +1871,40 @@
                 "content": {
                   "type": "SYMBOL",
                   "name": "_specific_custom_shader_value"
+                },
+                "named": true,
+                "value": "setting_statement_value"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "key",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_file_name_key"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_file_name_value"
                 },
                 "named": true,
                 "value": "setting_statement_value"
@@ -2096,6 +2140,77 @@
       },
       "named": true,
       "value": "setting_statement_key"
+    },
+    "_file_name_key": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "PATTERN",
+                "value": "filename|user_config|proxy_d3d11|target|module|launch",
+                "flags": "i"
+              },
+              {
+                "type": "PATTERN",
+                "value": "[vhdgpc]s",
+                "flags": "i"
+              }
+            ]
+          },
+          "named": true,
+          "value": "setting_statement_key"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_directory_setting_statement_key"
+        }
+      ]
+    },
+    "_file_name_value": {
+      "type": "PREC_DYNAMIC",
+      "value": -1,
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_file_name"
+            },
+            "named": true,
+            "value": "file_key_value"
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_loose_path"
+            },
+            "named": true,
+            "value": "path_key_value"
+          }
+        ]
+      }
+    },
+    "_file_name": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s>\\\\|\\/<?:*\"$;=](?:[^>\\\\|\\/<?:*\"$;\\r\\n]*[^\\s>\\\\|\\/<?:*\"$;])?"
+      }
+    },
+    "_loose_path": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "(?:[a-z]:)?(?:[^\\s>|<?:*\"$;=][^>|<?:*\"$;\\r\\n]*)?[\\\\\\/](?:[^>|<?:*\"$;\\r\\n]*[^\\s>|<?:*\"$;])?",
+        "flags": "i"
+      }
     },
     "_integer_list_key": {
       "type": "ALIAS",
@@ -8213,6 +8328,10 @@
     [
       "setting_statement",
       "_integer_list_key"
+    ],
+    [
+      "setting_statement",
+      "_file_name_key"
     ]
   ],
   "precedences": [],

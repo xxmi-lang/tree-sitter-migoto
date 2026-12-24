@@ -51,6 +51,11 @@ const setting_section_key_binding_keys = new RustRegex(`(?xi)(?:
   analyse_frame | toggle_full_screen | force_full_screen_on_key | toggle_input
 )`);
 
+// Keys that the DLL reads as a file name. The `loader` key is left out:
+// sharing a word with the [Loader] header would make every key that starts with one of these names an error.
+const file_name_keys = /filename|user_config|proxy_d3d11|target|module|launch/i;
+const custom_shader_file_keys = /[vhdgpc]s/i;
+
 const integer_list_keys = /iteration|filter_refresh_rate/i;
 const max_integer_list_length = 10;
 const positive_integer_regex = /\+?0*[1-9]\d*/;
@@ -243,6 +248,8 @@ export default grammar({
     [$._masked_flags_value],
     // splits the parser at the key, because `1` is another token in a list than in other values
     [$.setting_statement, $._integer_list_key],
+    // likewise, because a file name would swallow values such as `1 - 2`
+    [$.setting_statement, $._file_name_key],
   ],
 
   rules: {
@@ -594,6 +601,7 @@ export default grammar({
           $._setting_statement_key,
           $._bracketed_setting_statement_key,
           alias(integer_list_keys, $.setting_statement_key),
+          alias(file_name_keys, $.setting_statement_key),
         )),
         '=',
         field('value', $.setting_statement_value),
@@ -627,9 +635,16 @@ export default grammar({
       ),
       // the shader name keys used in custom shader sections which can be a path or null
       seq(
-        field('key', alias(/[vhdgpc]s/i, $.setting_statement_key)),
+        field('key', alias(custom_shader_file_keys, $.setting_statement_key)),
         '=',
         field('value', alias($._specific_custom_shader_value, $.setting_statement_value)),
+        $._newline,
+      ),
+      // the same keys, the directory keys and the general file name keys, with a name that is no other value
+      seq(
+        field('key', $._file_name_key),
+        '=',
+        field('value', alias($._file_name_value, $.setting_statement_value)),
         $._newline,
       ),
       // any keys that take KeyBindings, which can also be a single free_text node or single exception_character node
@@ -685,6 +700,23 @@ export default grammar({
     _bracketed_setting_statement_key: $ => alias(custom_shader_keys_with_brackets, $.setting_statement_key),
 
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
+
+    _file_name_key: $ => choice(
+      alias(choice(file_name_keys, custom_shader_file_keys), $.setting_statement_key),
+      $._directory_setting_statement_key,
+    ),
+
+    // a name that is also another value keeps the other reading
+    _file_name_value: $ => prec.dynamic(-1, choice(
+      alias($._file_name, $.file_key_value),
+      alias($._loose_path, $.path_key_value),
+    )),
+
+    // immediate, so that an empty value does not take the next line as its name
+    _file_name: _ => token.immediate(/[^\s>\\|\/<?:*"$;=](?:[^>\\|\/<?:*"$;\r\n]*[^\s>\\|\/<?:*"$;])?/),
+
+    // separators that path_regex rejects: `Mods\`, `\\server\Mods`, `Mods\\body.dds`
+    _loose_path: _ => token.immediate(/(?:[a-z]:)?(?:[^\s>|<?:*"$;=][^>|<?:*"$;\r\n]*)?[\\\/](?:[^>|<?:*"$;\r\n]*[^\s>|<?:*"$;])?/i),
 
     _integer_list_key: $ => alias(integer_list_keys, $.setting_statement_key),
 
