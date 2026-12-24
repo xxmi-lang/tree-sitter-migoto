@@ -2993,3 +2993,69 @@ XXMI: a drive letter alone to launch
 launch = C:
 
 ---
+
+
+====
+XXMI: loader values without an extension keep the [Loader] header
+====
+
+[Loader]
+loader = my-launcher
+loader = XXMI Launcher
+Loader = launcher
+loader = my-launcher.exe
+
+[LOADER]
+loader = Launcher\my-launcher
+loaders = 1 - 2
+
+[TextureOverrideLoader]
+hash = 12345678
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_binary_expression
+            (numeric_constant)
+            (numeric_constant))))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (free_text))))))

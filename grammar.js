@@ -51,10 +51,13 @@ const setting_section_key_binding_keys = new RustRegex(`(?xi)(?:
   analyse_frame | toggle_full_screen | force_full_screen_on_key | toggle_input
 )`);
 
-// Keys that the DLL reads as a file name. The `loader` key is left out:
-// sharing a word with the [Loader] header would make every key that starts with one of these names an error.
+// One token for the key and the [Loader] header:
+// two tokens for the same word would make every key that starts with one of the names below an error.
+const loader_word = /loader/i;
+
+// keys that the DLL reads as a file name
 const launch_key = /launch/i;
-const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key);
+const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key, loader_word);
 const custom_shader_file_keys = /[vhdgpc]s/i;
 
 const integer_list_keys = /iteration|filter_refresh_rate/i;
@@ -566,7 +569,7 @@ export default grammar({
       '[',
       choice(
         alias(
-          /(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Loader|Input)/i,
+          choice(/(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Input)/i, loader_word),
           $.header_identifier,
         ),
         choice(

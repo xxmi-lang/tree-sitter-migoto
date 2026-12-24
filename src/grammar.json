@@ -1474,9 +1474,19 @@
             {
               "type": "ALIAS",
               "content": {
-                "type": "PATTERN",
-                "value": "(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Loader|Input)",
-                "flags": "i"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "(Logging|System|Device|Stereo|Rendering|Hunting|Profile|ConvergenceMap|Input)",
+                    "flags": "i"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "loader",
+                    "flags": "i"
+                  }
+                ]
               },
               "named": true,
               "value": "header_identifier"
@@ -1663,6 +1673,11 @@
                         {
                           "type": "PATTERN",
                           "value": "launch",
+                          "flags": "i"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "loader",
                           "flags": "i"
                         }
                       ]
@@ -2210,6 +2225,11 @@
                   {
                     "type": "PATTERN",
                     "value": "launch",
+                    "flags": "i"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "loader",
                     "flags": "i"
                   }
                 ]
