@@ -331,3 +331,17 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Node types:** `identifier` now holds a named `resource_format` child for `DXGI_FORMAT_*` operands (it was an empty
   node). No xxmi-lang code reads `identifier`, `resource_format` or `bind_flag`.
 - **Test:** `test/corpus/xxmi.txt`, "DXGI format and bind flag operands end at identifier characters" (expected output updated).
+
+### 25. Signed resource flags
+
+- **Construct:** `match_cpu_access_flags = +write -read`, `match_bind_flags = +shader_resource -render_target`; every
+  signed form was an error, on its own or in a list.
+- **DLL source (`9c6b40d`):** `parse_masked_flags_field` (`IniHandler.cpp:3331`) splits at spaces and strips one leading
+  `+` or `-` from each flag. `match_bind_flags`, `match_cpu_access_flags` and `match_misc_flags` use it (`:3433`).
+  The names come from `CustomResourceBindFlagNames` (`CommandList.h:522`), `ResourceCPUAccessFlagNames` and
+  `ResourceMiscFlagNames` (`ResourceHash.h:755`, `:782`).
+- **Fix:** `grammar.js`, a hidden `_signed_resource_flag` token lists those names after a sign. It is aliased to the
+  existing `fixed_value` and `fixed_setting_key_value` nodes, whose text then includes the sign.
+- **Test:** `test/corpus/xxmi.txt`, "signed resource flags", "signs before other setting values stay expressions" and
+  "a resource flag sign must touch the flag name" (an error, as in the DLL).
+- **Limit:** a signed word that only starts with a flag name (`+readonly`) reads as two flags instead of an error.

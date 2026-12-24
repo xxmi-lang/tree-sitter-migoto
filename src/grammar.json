@@ -2012,8 +2012,17 @@
           "content": {
             "type": "ALIAS",
             "content": {
-              "type": "SYMBOL",
-              "name": "fixed_value"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "fixed_value"
+                },
+                {
+                  "type": "SYMBOL",
+                  "name": "_signed_resource_flag"
+                }
+              ]
             },
             "named": true,
             "value": "fixed_setting_key_value"
@@ -4663,14 +4672,32 @@
       "members": [
         {
           "type": "SYMBOL",
-          "name": "fixed_value"
+          "name": "_fixed_value_list_item"
         },
         {
           "type": "REPEAT1",
           "content": {
             "type": "SYMBOL",
-            "name": "fixed_value"
+            "name": "_fixed_value_list_item"
           }
+        }
+      ]
+    },
+    "_fixed_value_list_item": {
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "fixed_value"
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_signed_resource_flag"
+          },
+          "named": true,
+          "value": "fixed_value"
         }
       ]
     },
@@ -7447,6 +7474,10 @@
           "flags": "i"
         }
       }
+    },
+    "_signed_resource_flag": {
+      "type": "PATTERN",
+      "value": "(?xi)[+-](?:\n  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |\n  depth_stencil | unordered_access | decoder | video_encoder |\n  write | read |\n  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |\n  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |\n  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected\n)"
     },
     "doc_comment": {
       "type": "PREC",

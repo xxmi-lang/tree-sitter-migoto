@@ -55,6 +55,16 @@ const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
 )`);
 
+// Enumerated because a general signed word would also match unary expressions such as `-time`.
+const signed_resource_flag_regex = new RustRegex(`(?xi)[+-](?:
+  vertex_buffer | index_buffer | constant_buffer | shader_resource | stream_output | render_target |
+  depth_stencil | unordered_access | decoder | video_encoder |
+  write | read |
+  generate_mips | shared | texturecube | drawindirect_args | buffer_allow_raw_views | buffer_structured |
+  resource_clamp | shared_keyedmutex | gdi_compatible | shared_nthandle | restricted_content |
+  restrict_shared_resource | restrict_shared_resource_driver | guarded | tile_pool | tiled | hw_protected
+)`);
+
 const dxgi_types_regex = new RustRegex(`(?xi)(?:DXGI_FORMAT_)?(?:
   UNKNOWN|R32G32B32A32_TYPELESS|R32G32B32A32_FLOAT|R32G32B32A32_UINT|R32G32B32A32_SINT|R32G32B32_TYPELESS|R32G32B32_FLOAT|R32G32B32_UINT|R32G32B32_SINT|
   R16G16B16A16_TYPELESS|R16G16B16A16_FLOAT|R16G16B16A16_UNORM|R16G16B16A16_UINT|R16G16B16A16_SNORM|R16G16B16A16_SINT|
@@ -645,7 +655,7 @@ export default grammar({
       $.static_operational_expression,
       $.fuzzy_match_expression,
       $._list_expression,
-      field('fixed_value', alias($.fixed_value, $.fixed_setting_key_value)),
+      field('fixed_value', alias(choice($.fixed_value, $._signed_resource_flag), $.fixed_setting_key_value)),
     ),
 
     commandlist_section_header: $ => seq(
@@ -1175,7 +1185,12 @@ export default grammar({
       ),
     ),
 
-    _fixed_value_list: $ => seq($.fixed_value, repeat1($.fixed_value)),
+    _fixed_value_list: $ => seq($._fixed_value_list_item, repeat1($._fixed_value_list_item)),
+
+    _fixed_value_list_item: $ => choice(
+      $.fixed_value,
+      alias($._signed_resource_flag, $.fixed_value),
+    ),
 
     static_operational_expression: $ => choice(
       $._static_value,
@@ -1493,6 +1508,8 @@ export default grammar({
     free_text_no_colon: _ => /[^\\\/;:="${}\s]+/i,
 
     fixed_value: _ => token(prec(-1, /[a-z0-9][a-z0-9_]+/i)),
+
+    _signed_resource_flag: _ => signed_resource_flag_regex,
 
     // based on tree-sitter-zig github PR#10
     doc_comment: $ => prec(3, seq(
