@@ -3602,3 +3602,91 @@ vb0->ElementFormat(POSITION, 0) = R32G32B32_FLOAT
           (shader_semantic)
           (numeric_constant))
         (resource_format)))))
+
+====
+XXMI: a slot index is any expression (CommandList.cpp ParseTargetSlotExpression)
+====
+
+[CommandList.Run]
+ps-t[$a + 1] = ResourceA
+vb[-$a] = null
+clear = ps-t[$a+1]
+store = $b, cs-u[($a + 1) * 2], 0
+drawinstancedindirect = ps-t[$a+1], 0
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (binary_expression
+              (named_variable
+                (variable_identifier))
+              (numeric_constant))))
+        (resource_usage_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (unary_expression
+              (named_variable
+                (variable_identifier)))))
+        (resource_usage_expression
+          (resource_identifier
+            (null))))
+      (clear_instruction
+        (instruction)
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (binary_expression
+              (named_variable
+                (variable_identifier))
+              (numeric_constant)))))
+      (store_instruction
+        (instruction)
+        (named_variable
+          (variable_identifier))
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (binary_expression
+              (parenthesized_expression
+                (binary_expression
+                  (named_variable
+                    (variable_identifier))
+                  (numeric_constant)))
+              (numeric_constant))))
+        (numeric_constant))
+      (drawindirect_instruction
+        (instruction)
+        (resource_offset_expression
+          (slot_expression
+            (slot_type)
+            (index_expression
+              (binary_expression
+                (named_variable
+                  (variable_identifier))
+                (numeric_constant)))))
+        (resource_offset_expression)
+        (resource_offset_expression)))))
+
+====
+XXMI: unfinished expression as a slot index
+:error
+====
+
+[CommandList.Run]
+ps-t[$a +] = ResourceA
+
+---

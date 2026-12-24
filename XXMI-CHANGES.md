@@ -196,7 +196,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   plain number, and `:8755` `ParseRangeBounds` does the same for each bound; `:10000`
   `parse_pool_variable_operation` handles pool variable assignments.
 - **Fix:** `grammar.js`, `_index_term` adds binary, unary, parenthesized and function expressions to the
-  single-term bound; a lone term keeps its bare node. `slot_expression` is unchanged.
+  single-term bound; a lone term keeps its bare node. Change 38 does the same for slot indexes.
 - **Test:** `test/corpus/xxmi.txt`, "pool index and range bounds are expressions" and "unterminated pool index".
 
 ### 15. `dump` options before the target
@@ -491,3 +491,13 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `allow_numeric_format`, which reads a decimal number first (`util.h:537`).
 - **Fix:** `grammar.js`, the value is a `resource_format` or an `integer`, as for `MatchTextures`.
 - **Test:** `test/corpus/xxmi.txt`, "an element format can be a number".
+
+### 38. Expressions as slot indexes
+
+- **Construct:** `ps-t[$a + 1] = ResourceA`, `clear = ps-t[$a+1]`; only a single term or a range was accepted.
+- **DLL source (`9c6b40d`):** `ParseTargetSlotExpression` (`CommandList.cpp:8939`) reads the text in the brackets as a
+  filter first, then as any expression.
+- **Fix:** `grammar.js`, `slot_expression` takes `_index_term` as a pool index does. A lone term keeps its bare node.
+- **Test:** `test/corpus/xxmi.txt`, "a slot index is any expression". An error test covers an unfinished expression.
+- **Limit:** `ParseClearView` (`CommandList.cpp:767`) splits `clear` at every space, so the DLL rejects
+  `clear = ps-t[$a + 1]`; xxmi-lang reports it.

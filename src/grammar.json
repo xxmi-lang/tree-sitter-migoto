@@ -7856,7 +7856,7 @@
             "members": [
               {
                 "type": "SYMBOL",
-                "name": "_index_bound"
+                "name": "_index_term"
               },
               {
                 "type": "SYMBOL",

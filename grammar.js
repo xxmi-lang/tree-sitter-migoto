@@ -1492,11 +1492,11 @@ export default grammar({
     // XXMI: `PoolFoo[$a:$b]` and `ps-t[$a:$b]` (ResourceCopyTarget::ParseRangeBounds)
     _index_range: $ => seq(field('start', $._index_term), ':', field('end', $._index_term)),
 
-    // XXMI: a slot given by an expression or a range, `ps-t[$i]`, `ps-t[$a:$b]`
+    // XXMI: a slot given by an expression or a range, `ps-t[$i + 1]`, `ps-t[$a:$b]`
     // (ResourceCopyTarget::ParseTargetSlotExpression). The DLL rejects ranges on o, vb and so.
     slot_expression: $ => seq(
       alias(/(?:[vhdgpc]s-(?:t|cb)|[pc]s-u|o|vb|so)\[/i, $.slot_type),
-      alias(choice($._index_bound, $._index_range, $.filter), $.index_expression),
+      alias(choice($._index_term, $._index_range, $.filter), $.index_expression),
       ']',
     ),
 
