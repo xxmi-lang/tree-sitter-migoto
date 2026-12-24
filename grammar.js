@@ -51,6 +51,10 @@ const setting_section_key_binding_keys = new RustRegex(`(?xi)(?:
   analyse_frame | toggle_full_screen | force_full_screen_on_key | toggle_input
 )`);
 
+const integer_list_keys = /iteration|filter_refresh_rate/i;
+const max_integer_list_length = 10;
+const positive_integer_regex = /\+?0*[1-9]\d*/;
+
 const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
 )`);
@@ -103,6 +107,15 @@ const list_seq = (rule, separator, trailing_separator = false) =>
   trailing_separator ?
     seq(rule, repeat(seq(separator, rule)), optional(separator)) :
     seq(rule, repeat(seq(separator, rule)));
+
+/**
+ * Repeats a rule 1 to `max` times
+ *
+ * @param {RuleOrLiteral} rule
+ * @param {number} max
+ * @returns {RuleOrLiteral}
+ */
+const repeat_up_to = (rule, max) => max > 1 ? seq(rule, optional(repeat_up_to(rule, max - 1))) : rule;
 
 /**
  * Adapted from tree-sitter-lua, this function returns the rule for defining a binary expression
@@ -228,6 +241,8 @@ export default grammar({
     [$._frame_analysis_option_list, $.analysis_instruction],
     // the whitespace after a flag can separate it from the next flag or end the value
     [$._masked_flags_value],
+    // splits the parser at the key, because `1` is another token in a list than in other values
+    [$.setting_statement, $._integer_list_key],
   ],
 
   rules: {
@@ -575,9 +590,22 @@ export default grammar({
     setting_statement: $ => choice(
       // general setting keys that don't need special handling
       seq(
-        field('key', choice($._setting_statement_key, $._bracketed_setting_statement_key)),
+        field('key', choice(
+          $._setting_statement_key,
+          $._bracketed_setting_statement_key,
+          alias(integer_list_keys, $.setting_statement_key),
+        )),
         '=',
         field('value', $.setting_statement_value),
+        $._newline,
+      ),
+      // the only keys that take a comma list of integers
+      seq(
+        field('key', $._integer_list_key),
+        '=',
+        field('value', alias($._integer_list, $.setting_statement_value)),
+        // explicit, because as an extra it could also stand before a comma
+        optional($._significant_ws),
         $._newline,
       ),
       // the only keys that take signed flags
@@ -658,10 +686,29 @@ export default grammar({
 
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
 
+    _integer_list_key: $ => alias(integer_list_keys, $.setting_statement_key),
+
+    // XXMI: `swscanf_s` reads the list with `%d,%d,...`, which skips blanks before a number but not before a comma.
+    // A number below 1 ends the list (IniHandler.cpp, parse_texture_override_common).
+    // The tokens are immediate, so that a list can neither start nor go on in the next line.
+    _integer_list: $ => {
+      const integer = alias(token.immediate(positive_integer_regex), $.numeric_constant);
+      const next_integer = seq($._integer_list_comma, integer);
+
+      return prec.dynamic(-1, seq(
+        integer,
+        optional(repeat_up_to(next_integer, max_integer_list_length - 1)),
+        optional($._integer_list_comma),
+      ));
+    },
+
+    // The comma is a regex, because a literal would replace the plain `,` during error recovery:
+    // a blank item in a key section's list would then drop the whole line.
+    _integer_list_comma: _ => seq(alias(token.immediate(/,/), ','), optional(token.immediate(/[ \t]+/))),
+
     setting_statement_value: $ => choice(
       $._common_setting_value,
       $._fixed_value_list,
-      $._numeric_constant_list,
       field('fixed_value', alias($.fixed_value, $.fixed_setting_key_value)),
     ),
 
@@ -1213,8 +1260,6 @@ export default grammar({
     ),
 
     _fixed_value_list: $ => seq($.fixed_value, repeat1($.fixed_value)),
-
-    _numeric_constant_list: $ => seq($.numeric_constant, repeat1(seq(',', $.numeric_constant))),
 
     static_operational_expression: $ => choice(
       $._static_value,

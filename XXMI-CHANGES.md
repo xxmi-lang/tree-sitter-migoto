@@ -355,13 +355,17 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Construct:** `iteration = 1,2,3`, `iteration = 1, 2, 3` in `[TextureOverride*]`, `filter_refresh_rate = 60, 59` in
   `[Device]`. The error also swallowed the next line. Key sections already took such lists.
 - **DLL source (`9c6b40d`):** `parse_texture_override_common` (`IniHandler.cpp:3264`) and `LoadConfigFile` (`:4718`) read
-  up to 10 integers with `swscanf_s(L"%d,%d,...")`; `%d` skips blanks after a comma.
-- **Fix:** `grammar.js`, a hidden `_numeric_constant_list` in `setting_statement_value`: the value holds one
-  `numeric_constant` per number.
-- **Test:** `test/corpus/xxmi.txt`, "comma lists of numbers" and "a comma list of numbers needs a value after each
-  comma" (still an error).
-- **Limit:** the grammar does not check what the format string ignores: values after the tenth, after a fraction
-  (`1.5,2`) or after a blank before a comma (`1 ,2` reads as `1`).
+  up to 10 integers with `swscanf_s(L"%d,%d,...")`. `%d` skips blanks after a comma and takes a sign and leading zeros.
+  A blank before a comma, an empty item, a hexadecimal number and a fraction each stop the scan, and a number below 1
+  ends the list. No other key is read this way.
+- **Fix:** `grammar.js`, a hidden `_integer_list` that only these two keys take: the value holds one
+  `numeric_constant` per number, 10 at most. A list must start as another token than a general number, so the parser
+  reads both keys twice (a conflict on `_integer_list_key`), once per kind of value.
+- **Test:** `test/corpus/xxmi.txt`, "comma lists of numbers" and "spacing, signs and length of comma lists". One error test
+  per form that the DLL cuts short, from "a blank before a comma in a comma list" to "an eleventh number in a comma
+  list", and one for a list on another key.
+- **Limit:** a trailing comma (`1,2,`) is accepted, because the DLL still reads every number.
+  Single values such as `iteration = 0x10` or `1.5` stay valid here, although the DLL reads only their first digits.
 
 ### 27. One-character namespaces
 

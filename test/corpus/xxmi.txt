@@ -2004,7 +2004,146 @@ transition = 1, 2
 
 
 ====
-XXMI: a comma list of numbers needs a value after each comma
+XXMI: spacing, signs and length of comma lists
+====
+
+[TextureOverrideA]
+iteration = 1,2,3,4,5,6,7,8,9,10
+iteration = 1,2,3,4,5,6,7,8,9,10,
+Iteration = 1,  2,	3  
+iteration = +1,02
+iteration = 1,2,
+iteration = 1, 
+iteration = 1,2 ; two numbers
+match_priority = 1
+
+[Device]
+FILTER_Refresh_Rate = 60,
+filter_refresh_rate = 0x3c
+filter_refresh_rate = 59.94
+filter_refresh_rate = -1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+
+====
+XXMI: a blank before a comma in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1 ,2
+
+---
+
+
+====
+XXMI: a tab before a comma in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1	,2
+
+---
+
+
+====
+XXMI: a blank before a later comma in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1, 2 ,3
+
+---
+
+
+====
+XXMI: an empty item in a comma list
 :error
 ====
 
@@ -2012,6 +2151,219 @@ XXMI: a comma list of numbers needs a value after each comma
 iteration = 1,,2
 
 ---
+
+
+====
+XXMI: an empty first item in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = ,1
+
+---
+
+
+====
+XXMI: an empty last item before a comma in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,2,,
+
+---
+
+
+====
+XXMI: a negative number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,-2
+
+---
+
+
+====
+XXMI: a negative first number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = -1,2
+
+---
+
+
+====
+XXMI: zero in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,0
+
+---
+
+
+====
+XXMI: zero as the first number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 0,1
+
+---
+
+
+====
+XXMI: a blank after a sign in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,+ 2
+
+---
+
+
+====
+XXMI: a hexadecimal number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,0x2
+
+---
+
+
+====
+XXMI: a hexadecimal first number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 0x1,2
+
+---
+
+
+====
+XXMI: a decimal number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,2.5
+
+---
+
+
+====
+XXMI: a decimal first number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1.5,2
+
+---
+
+
+====
+XXMI: an exponent in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,1e3
+
+---
+
+
+====
+XXMI: a word in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,write
+
+---
+
+
+====
+XXMI: a line break after a comma in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,
+2
+
+---
+
+
+====
+XXMI: an eleventh number in a comma list
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,2,3,4,5,6,7,8,9,10,11
+
+---
+
+
+====
+XXMI: a comma list on the next line
+:error
+====
+
+[TextureOverrideA]
+iteration =
+1,2
+
+---
+
+
+====
+XXMI: a comma list of integers on another key
+:error
+====
+
+[TextureOverrideA]
+match_priority = 1,2
+
+---
+
+
+====
+XXMI: a blank item in a key section's list keeps the statement (Override.cpp KeyOverrideCycleParam)
+====
+
+[KeyFoo]
+transition = 1,2,,3
+
+---
+
+(document
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant)
+        (numeric_constant
+          (MISSING "numeric_constant_token1"))
+        (numeric_constant)))))
 
 
 ====
