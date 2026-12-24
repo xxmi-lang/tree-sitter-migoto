@@ -509,7 +509,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   the index as any expression. `ParseTargetMember` only looks for a member at the end of the whole target.
 - **Fix:** `grammar.js`, `_index_term` takes a `property_access_expression`.
 - **Test:** `test/corpus/xxmi.txt`, "a resource member as an index". An error test covers a missing member name.
-- **Limit:** a pool with `type = static` takes plain numbers only; the grammar does not look at the pool's section.
+- **Limit:** a pool with `pool_index_type = static` takes plain numbers only; the grammar does not look at the pool's section.
 
 ### 40. Negated fields in match conditions
 
