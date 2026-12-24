@@ -2858,3 +2858,138 @@ XXMI: a file name with a dash on a key that starts like a file name key
 filenames = body-shared
 
 ---
+
+
+====
+XXMI: file names with a dollar or an equals sign, and URLs to launch
+====
+
+[ResourceA]
+filename = a$b.dds
+filename = $body.dds
+filename = body $1
+filename = =body
+filename = $Mods\body.dds
+filename = Mods/$body
+filename = $body
+
+[Include]
+include = $Mods\mod.ini
+
+[CustomShaderA]
+ps = =body.hlsl
+
+[Loader]
+target = my$game.exe
+launch = steam://rungameid/1234
+launch = https://example.com/run?id=1;2&name=a b
+launch = shell:AppsFolder\Game!App ; a comment
+launch = C:\Games\game.exe
+launch = game.exe
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (named_variable
+            (variable_identifier))))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))))
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (path_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value))))))
+
+
+====
+XXMI: a URL on another file name key
+:error
+====
+
+[Loader]
+target = https://example.com/run
+
+---
+
+
+====
+XXMI: a drive letter alone to launch
+:error
+====
+
+[Loader]
+launch = C:
+
+---

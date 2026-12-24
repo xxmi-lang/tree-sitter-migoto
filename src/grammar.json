@@ -1653,9 +1653,19 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "filename|user_config|proxy_d3d11|target|module|launch",
-                      "flags": "i"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "PATTERN",
+                          "value": "filename|user_config|proxy_d3d11|target|module",
+                          "flags": "i"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "launch",
+                          "flags": "i"
+                        }
+                      ]
                     },
                     "named": true,
                     "value": "setting_statement_key"
@@ -1926,6 +1936,46 @@
                 "type": "ALIAS",
                 "content": {
                   "type": "PATTERN",
+                  "value": "launch",
+                  "flags": "i"
+                },
+                "named": true,
+                "value": "setting_statement_key"
+              }
+            },
+            {
+              "type": "STRING",
+              "value": "="
+            },
+            {
+              "type": "FIELD",
+              "name": "value",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_url_value"
+                },
+                "named": true,
+                "value": "setting_statement_value"
+              }
+            },
+            {
+              "type": "SYMBOL",
+              "name": "_newline"
+            }
+          ]
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "key",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "PATTERN",
                   "value": "(?xi)(?:\n  (?:done_|toggle_)hunting | next_marking_mode | mark_snapshot |\n  (?:previous|next|mark)_(?:pixel|vertex|compute|geometry|domain|hull)shader |\n  (?:previous|next|mark)_(?:index|vertex)buffer | (?:previous|next)_(?:index|vertex)buffer_slot |\n  (?:previous|next|mark)_rendertarget |\n  take_screenshot | reload_fixes | (?:reload|wipe_user)_config | show_original |\n  monitor_performance | freeze_performance_monitor | tune[123]_(?:up|down) |\n  analyse_frame | toggle_full_screen | force_full_screen_on_key | toggle_input\n)"
                 },
                 "named": true,
@@ -2150,9 +2200,19 @@
             "type": "CHOICE",
             "members": [
               {
-                "type": "PATTERN",
-                "value": "filename|user_config|proxy_d3d11|target|module|launch",
-                "flags": "i"
+                "type": "CHOICE",
+                "members": [
+                  {
+                    "type": "PATTERN",
+                    "value": "filename|user_config|proxy_d3d11|target|module",
+                    "flags": "i"
+                  },
+                  {
+                    "type": "PATTERN",
+                    "value": "launch",
+                    "flags": "i"
+                  }
+                ]
               },
               {
                 "type": "PATTERN",
@@ -2201,14 +2261,35 @@
       "type": "IMMEDIATE_TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "[^\\s>\\\\|\\/<?:*\"$;=](?:[^>\\\\|\\/<?:*\"$;\\r\\n]*[^\\s>\\\\|\\/<?:*\"$;])?"
+        "value": "[^\\s>\\\\|\\/<?:*\";](?:[^>\\\\|\\/<?:*\";\\r\\n]*[^\\s>\\\\|\\/<?:*\";])?"
       }
     },
     "_loose_path": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
         "type": "PATTERN",
-        "value": "(?:[a-z]:)?(?:[^\\s>|<?:*\"$;=][^>|<?:*\"$;\\r\\n]*)?[\\\\\\/](?:[^>|<?:*\"$;\\r\\n]*[^\\s>|<?:*\"$;])?",
+        "value": "(?:[a-z]:)?(?:[^\\s>|<?:*\";][^>|<?:*\";\\r\\n]*)?[\\\\\\/](?:[^>|<?:*\";\\r\\n]*[^\\s>|<?:*\";])?",
+        "flags": "i"
+      }
+    },
+    "_url_value": {
+      "type": "PREC_DYNAMIC",
+      "value": -1,
+      "content": {
+        "type": "ALIAS",
+        "content": {
+          "type": "SYMBOL",
+          "name": "_url"
+        },
+        "named": true,
+        "value": "path_key_value"
+      }
+    },
+    "_url": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[a-z][a-z0-9+.\\-]+:(?:\\S|[ \\t]+[^\\s;])+",
         "flags": "i"
       }
     },

@@ -389,12 +389,14 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **DLL source (`9c6b40d`):** these keys are read as strings and used as a file name, whatever the text is: `filename`
   (`IniHandler.cpp:2063`), `vs` to `cs` of `[CustomShader*]` (`:4328`), the directory keys and `user_config` of
   `[Include]` (`:1504`, `:1587`), `proxy_d3d11` (`:4664`), `override_directory` (`:4745`), `cache_directory` (`:4759`),
-  `target` (`D3D11Wrapper.cpp:69`), `module` and `launch` (`Injector.cpp:352`, `:393`).
+  `target` (`D3D11Wrapper.cpp:69`), `module` and `launch` (`Injector.cpp:352`, `:393`). `launch` goes to
+  `ShellExecute`, which also opens URLs; the other keys need a name that Windows allows.
 - **Fix:** `grammar.js`, hidden `_file_name` and `_loose_path` tokens, aliased to `file_key_value` and
   `path_key_value`. The parser reads these keys twice (a conflict on `_file_name_key`), and the new reading only counts
   where the old one fails. So `body`, `my body`, `1 - 2` and `null` keep their nodes.
+  `launch` also takes a hidden `_url` token, aliased to `path_key_value`.
 - **Test:** `test/corpus/xxmi.txt`, "file names without a usual extension" and "file names that are also another value
-  keep their nodes". Error tests cover each character that Windows forbids in names, names on the next line and other keys.
-- **Limit:** a name with `$`, a name that starts with `=` and a URL in `launch` are errors, and `;` starts a comment in
-  the new names, although the DLL takes all four. `loader` still needs an extension: a `loader` token would clash with the
-  `[Loader]` header.
+  keep their nodes" and "file names with a dollar or an equals sign, and URLs to launch". Error tests cover each character
+  that Windows forbids in names, names on the next line, URLs on another key and other keys.
+- **Limit:** `;` starts a comment in a name, although the DLL keeps it; in a URL, only a `;` after a blank does.
+  `loader` still needs an extension: a `loader` token would clash with the `[Loader]` header.

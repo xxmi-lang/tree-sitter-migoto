@@ -53,7 +53,8 @@ const setting_section_key_binding_keys = new RustRegex(`(?xi)(?:
 
 // Keys that the DLL reads as a file name. The `loader` key is left out:
 // sharing a word with the [Loader] header would make every key that starts with one of these names an error.
-const file_name_keys = /filename|user_config|proxy_d3d11|target|module|launch/i;
+const launch_key = /launch/i;
+const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key);
 const custom_shader_file_keys = /[vhdgpc]s/i;
 
 const integer_list_keys = /iteration|filter_refresh_rate/i;
@@ -647,6 +648,13 @@ export default grammar({
         field('value', alias($._file_name_value, $.setting_statement_value)),
         $._newline,
       ),
+      // the only file name key that also takes a URL
+      seq(
+        field('key', alias(launch_key, $.setting_statement_key)),
+        '=',
+        field('value', alias($._url_value, $.setting_statement_value)),
+        $._newline,
+      ),
       // any keys that take KeyBindings, which can also be a single free_text node or single exception_character node
       seq(
         field('key', alias(setting_section_key_binding_keys, $.setting_statement_key)),
@@ -713,10 +721,16 @@ export default grammar({
     )),
 
     // immediate, so that an empty value does not take the next line as its name
-    _file_name: _ => token.immediate(/[^\s>\\|\/<?:*"$;=](?:[^>\\|\/<?:*"$;\r\n]*[^\s>\\|\/<?:*"$;])?/),
+    _file_name: _ => token.immediate(/[^\s>\\|\/<?:*";](?:[^>\\|\/<?:*";\r\n]*[^\s>\\|\/<?:*";])?/),
 
     // separators that path_regex rejects: `Mods\`, `\\server\Mods`, `Mods\\body.dds`
-    _loose_path: _ => token.immediate(/(?:[a-z]:)?(?:[^\s>|<?:*"$;=][^>|<?:*"$;\r\n]*)?[\\\/](?:[^>|<?:*"$;\r\n]*[^\s>|<?:*"$;])?/i),
+    _loose_path: _ => token.immediate(/(?:[a-z]:)?(?:[^\s>|<?:*";][^>|<?:*";\r\n]*)?[\\\/](?:[^>|<?:*";\r\n]*[^\s>|<?:*";])?/i),
+
+    _url_value: $ => prec.dynamic(-1, alias($._url, $.path_key_value)),
+
+    // Two characters before the colon tell a scheme from a drive.
+    // A URL can hold `;`, so only a blank before it starts a comment.
+    _url: _ => token.immediate(/[a-z][a-z0-9+.\-]+:(?:\S|[ \t]+[^\s;])+/i),
 
     _integer_list_key: $ => alias(integer_list_keys, $.setting_statement_key),
 
