@@ -3302,3 +3302,89 @@ type = Buffer
         (setting_statement_key)
         (setting_statement_value
           (resource_type))))))
+
+
+====
+XXMI: an indirect draw takes any expression as its offset
+====
+
+[CommandListA]
+drawinstancedindirect = ResourceA, $offset
+drawindexedinstancedindirect = ResourceA, ($offset + 1) * 16
+dispatchindirect = PoolA[$i], 0x10
+dispatchindirect = ResourceA, 16
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (drawindirect_instruction
+        (instruction)
+        (resource_offset_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier)))
+        (resource_offset_expression)
+        (resource_offset_expression
+          (named_variable
+            (variable_identifier))))
+      (drawindirect_instruction
+        (instruction)
+        (resource_offset_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier)))
+        (resource_offset_expression)
+        (resource_offset_expression
+          (binary_expression
+            (parenthesized_expression
+              (binary_expression
+                (named_variable
+                  (variable_identifier))
+                (numeric_constant)))
+            (numeric_constant))))
+      (drawindirect_instruction
+        (instruction)
+        (resource_offset_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (named_variable
+                (variable_identifier)))))
+        (resource_offset_expression)
+        (resource_offset_expression
+          (numeric_constant)))
+      (drawindirect_instruction
+        (instruction)
+        (resource_offset_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier)))
+        (resource_offset_expression)
+        (resource_offset_expression)))))
+
+====
+XXMI: an indirect draw needs a buffer and an offset
+:error
+====
+
+[CommandListA]
+drawinstancedindirect = ResourceA,
+
+---
+
+
+====
+XXMI: an indirect draw takes one offset
+:error
+====
+
+[CommandListA]
+dispatchindirect = ResourceA, 0, 16
+
+---

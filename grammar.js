@@ -64,6 +64,8 @@ const integer_list_keys = /iteration|filter_refresh_rate/i;
 const max_integer_list_length = 10;
 const positive_integer_regex = /\+?0*[1-9]\d*/;
 
+const drawindirect_keys = /(?:drawinstanced|drawindexedinstanced|dispatch)indirect/i;
+
 const resource_type_values = new RustRegex(`(?xi)(?:
   (?:RW)?(?:Append|Consume)?StructuredBuffer|(?:RW)?(?:ByteAddress)?Buffer|(?:RW)?Texture[123]D|TextureCube
 )`);
@@ -266,6 +268,8 @@ export default grammar({
     [$.setting_statement, $._integer_list_key],
     // likewise, because a file name would swallow values such as `1 - 2`
     [$.setting_statement, $._file_name_key],
+    // likewise, because `0` is another token in an expression than as a plain offset
+    [$.drawindirect_instruction, $._drawindirect_key],
   ],
 
   rules: {
@@ -1149,11 +1153,24 @@ export default grammar({
 
     drawindirect_instruction: $ => seq(
       optional($.execution_modifier),
-      alias(/(?:drawinstanced|drawindexedinstanced|dispatch)indirect/i, $.instruction),
-      '=',
-      alias(seq($._resource_operand, ',', $.integer), $.resource_offset_expression),
+      choice(
+        seq(
+          alias(drawindirect_keys, $.instruction),
+          '=',
+          alias(seq($._resource_operand, ',', $.integer), $.resource_offset_expression),
+        ),
+        // XXMI: the offset is any expression (ParseDrawCommandArgs in CommandList.cpp);
+        // a whole number keeps the other reading
+        prec.dynamic(-1, seq(
+          $._drawindirect_key,
+          '=',
+          alias(seq($._resource_operand, ',', $._operational_expression), $.resource_offset_expression),
+        )),
+      ),
       $._newline,
     ),
+
+    _drawindirect_key: $ => alias(drawindirect_keys, $.instruction),
 
     drawauto_instruction: $ => seq(
       optional($.execution_modifier),

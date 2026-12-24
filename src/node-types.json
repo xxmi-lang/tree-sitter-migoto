@@ -3116,6 +3116,14 @@
           "named": true
         },
         {
+          "type": "operational_expression",
+          "named": true
+        },
+        {
+          "type": "property_access_expression",
+          "named": true
+        },
+        {
           "type": "resource_identifier",
           "named": true
         },

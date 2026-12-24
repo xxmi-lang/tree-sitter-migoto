@@ -439,3 +439,14 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "any item of a key section's list can be blank". Error tests cover blank items on
   `delay` and in a `[Preset*]` section, and a value without items or commas.
 - **Limit:** as in change 31, xxmi-lang reports blank items outside `type = cycle`.
+
+### 33. Expressions as the offset of an indirect draw
+
+- **Construct:** `drawinstancedindirect = ResourceA, $offset` or `ResourceA, ($i + 1) * 16`, also on
+  `drawindexedinstancedindirect` and `dispatchindirect`; only a whole number was accepted.
+- **DLL source (`9c6b40d`):** `ParseDrawCommandArgs` (`CommandList.cpp:1067`) reads everything after the first comma as an
+  expression.
+- **Fix:** `grammar.js`, the parser reads these keys twice (a conflict on `_drawindirect_key`), and the new reading
+  only counts where the old one fails. So a whole number keeps its nodes.
+- **Test:** `test/corpus/xxmi.txt`, "an indirect draw takes any expression as its offset". Error tests cover a missing
+  offset and a second one.

@@ -4837,46 +4837,105 @@
           ]
         },
         {
-          "type": "ALIAS",
-          "content": {
-            "type": "PATTERN",
-            "value": "(?:drawinstanced|drawindexedinstanced|dispatch)indirect",
-            "flags": "i"
-          },
-          "named": true,
-          "value": "instruction"
-        },
-        {
-          "type": "STRING",
-          "value": "="
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "SYMBOL",
-                "name": "_resource_operand"
-              },
-              {
-                "type": "STRING",
-                "value": ","
-              },
-              {
-                "type": "SYMBOL",
-                "name": "integer"
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "PATTERN",
+                    "value": "(?:drawinstanced|drawindexedinstanced|dispatch)indirect",
+                    "flags": "i"
+                  },
+                  "named": true,
+                  "value": "instruction"
+                },
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_resource_operand"
+                      },
+                      {
+                        "type": "STRING",
+                        "value": ","
+                      },
+                      {
+                        "type": "SYMBOL",
+                        "name": "integer"
+                      }
+                    ]
+                  },
+                  "named": true,
+                  "value": "resource_offset_expression"
+                }
+              ]
+            },
+            {
+              "type": "PREC_DYNAMIC",
+              "value": -1,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_drawindirect_key"
+                  },
+                  {
+                    "type": "STRING",
+                    "value": "="
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SEQ",
+                      "members": [
+                        {
+                          "type": "SYMBOL",
+                          "name": "_resource_operand"
+                        },
+                        {
+                          "type": "STRING",
+                          "value": ","
+                        },
+                        {
+                          "type": "SYMBOL",
+                          "name": "_operational_expression"
+                        }
+                      ]
+                    },
+                    "named": true,
+                    "value": "resource_offset_expression"
+                  }
+                ]
               }
-            ]
-          },
-          "named": true,
-          "value": "resource_offset_expression"
+            }
+          ]
         },
         {
           "type": "SYMBOL",
           "name": "_newline"
         }
       ]
+    },
+    "_drawindirect_key": {
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "(?:drawinstanced|drawindexedinstanced|dispatch)indirect",
+        "flags": "i"
+      },
+      "named": true,
+      "value": "instruction"
     },
     "drawauto_instruction": {
       "type": "SEQ",
@@ -8578,6 +8637,10 @@
     [
       "setting_statement",
       "_file_name_key"
+    ],
+    [
+      "drawindirect_instruction",
+      "_drawindirect_key"
     ]
   ],
   "precedences": [],
