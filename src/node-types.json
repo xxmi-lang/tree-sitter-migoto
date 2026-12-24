@@ -1951,6 +1951,10 @@
             "named": true
           },
           {
+            "type": "property_access_expression",
+            "named": true
+          },
+          {
             "type": "runtime_parameter",
             "named": true
           },
@@ -1986,6 +1990,10 @@
           },
           {
             "type": "pooled_variable",
+            "named": true
+          },
+          {
+            "type": "property_access_expression",
             "named": true
           },
           {
@@ -2033,6 +2041,10 @@
         },
         {
           "type": "pooled_variable",
+          "named": true
+        },
+        {
+          "type": "property_access_expression",
           "named": true
         },
         {

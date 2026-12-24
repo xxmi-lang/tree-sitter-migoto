@@ -7808,6 +7808,10 @@
         {
           "type": "SYMBOL",
           "name": "builtin_function"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "property_access_expression"
         }
       ]
     },

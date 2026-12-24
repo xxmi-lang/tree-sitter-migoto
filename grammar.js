@@ -1487,6 +1487,7 @@ export default grammar({
       $.unary_expression,
       $.parenthesized_expression,
       $.builtin_function,
+      $.property_access_expression,
     ),
 
     // XXMI: `PoolFoo[$a:$b]` and `ps-t[$a:$b]` (ResourceCopyTarget::ParseRangeBounds)

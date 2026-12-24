@@ -501,3 +501,12 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "a slot index is any expression". An error test covers an unfinished expression.
 - **Limit:** `ParseClearView` (`CommandList.cpp:767`) splits `clear` at every space, so the DLL rejects
   `clear = ps-t[$a + 1]`; xxmi-lang reports it.
+
+### 39. Resource members as indexes
+
+- **Construct:** `ps-t0 = PoolA[ps-t0->Width]`; a member was accepted only inside a longer expression.
+- **DLL source (`9c6b40d`):** `ParseTargetPool` (`CommandList.cpp:8782`) and `ParseTargetSlotExpression` (`:8939`) read
+  the index as any expression. `ParseTargetMember` only looks for a member at the end of the whole target.
+- **Fix:** `grammar.js`, `_index_term` takes a `property_access_expression`.
+- **Test:** `test/corpus/xxmi.txt`, "a resource member as an index". An error test covers a missing member name.
+- **Limit:** a pool with `type = static` takes plain numbers only; the grammar does not look at the pool's section.

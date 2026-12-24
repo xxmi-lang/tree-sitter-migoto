@@ -3690,3 +3690,65 @@ XXMI: unfinished expression as a slot index
 ps-t[$a +] = ResourceA
 
 ---
+
+====
+XXMI: a resource member as an index (CommandList.cpp ParseTargetPool)
+====
+
+[CommandList.Run]
+ps-t0 = PoolA[ps-t0->Width]
+$b = PoolA[ResourceA->Size]->Stride
+ps-t[ps-t0->Width] = null
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (property_access_expression
+                (shader_variable)
+                (resource_property))))))
+      (assignment_statement
+        (named_variable
+          (variable_identifier))
+        (property_access_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (property_access_expression
+                (custom_resource
+                  (resource_prefix)
+                  (section_identifier))
+                (resource_property))))
+          (resource_property)))
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (property_access_expression
+              (shader_variable)
+              (resource_property))))
+        (resource_usage_expression
+          (resource_identifier
+            (null)))))))
+
+====
+XXMI: a member without a name as an index
+:error
+====
+
+[CommandList.Run]
+ps-t0 = PoolA[ps-t0->]
+
+---
