@@ -472,3 +472,14 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, `drawauto_instruction` takes an optional value as `free_text`.
 - **Test:** `test/corpus/xxmi.txt`, "drawauto takes any value". An error test covers an empty value.
 - **Limit:** the bare word keeps its nodes, although the DLL reports it as an unrecognised entry.
+
+### 36. Commas in the names of command lists and custom shaders
+
+- **Construct:** `run = CommandListA,B` for a section `[CommandListA,B]`; the name ended at the comma.
+- **DLL source (`9c6b40d`):** `FindExplicitCommandListSection` (`CommandList.cpp:897`) looks the whole value up as a name, and
+  `ParseRunShader` does the same. Only `KeyOverrideCycleParam::next` (`Override.cpp:108`) splits `run` at commas.
+- **Fix:** `grammar.js`, `custom_section_name` allows a comma. The list in key sections keeps the old token
+  (`_listed_commandlist`).
+- **Test:** `test/corpus/xxmi.txt`, "a section name can hold a comma". An error test covers the list of a key section.
+- **Limit:** the grammar does not look at `type`, so `run = CommandListA,B` in a `[Key*]` section without `type = cycle`
+  stays an error here, although the DLL reads one name; xxmi-lang drops it when that section exists.

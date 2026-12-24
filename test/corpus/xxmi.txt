@@ -3499,3 +3499,75 @@ drawauto =
 $x = 1
 
 ---
+
+
+====
+XXMI: a section name can hold a comma
+====
+
+[CommandListA,B]
+run = CommandListA,B
+run = CommandList\N\A, CommandListB
+run = CustomShaderA,B
+
+[KeyA]
+key = VK_F6
+type = cycle
+run = CommandListA, CommandListB
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier)))
+      (run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier)))
+      (run_instruction
+        (instruction)
+        (callable_customshader
+          (callable_prefix)
+          (section_identifier)))))
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (free_text))
+      (key_setting_statement
+        (key_section_key)
+        (key_section_value
+          (fixed_key_key_value)))
+      (key_run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))))))
+
+====
+XXMI: a comma splits the names in a key section
+:error
+====
+
+[KeyA]
+key = VK_F6
+type = cycle
+run = CommandListA,B
+
+---

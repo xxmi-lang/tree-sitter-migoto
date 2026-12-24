@@ -662,8 +662,13 @@
                   }
                 },
                 {
-                  "type": "SYMBOL",
-                  "name": "callable_commandlist"
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_listed_commandlist"
+                  },
+                  "named": true,
+                  "value": "callable_commandlist"
                 },
                 {
                   "type": "REPEAT",
@@ -678,8 +683,13 @@
                         }
                       },
                       {
-                        "type": "SYMBOL",
-                        "name": "callable_commandlist"
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_listed_commandlist"
+                        },
+                        "named": true,
+                        "value": "callable_commandlist"
                       }
                     ]
                   }
@@ -8000,6 +8010,45 @@
         }
       ]
     },
+    "_listed_commandlist": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "SYMBOL",
+            "name": "_commandlist_callable_prefix"
+          },
+          "named": true,
+          "value": "callable_prefix"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_namespace_resolution"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "ALIAS",
+          "content": {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "[^=$,\\[\\]\\r\\n]+",
+              "flags": "i"
+            }
+          },
+          "named": true,
+          "value": "section_identifier"
+        }
+      ]
+    },
     "callable_customshader": {
       "type": "SEQ",
       "members": [
@@ -8057,7 +8106,7 @@
             "type": "IMMEDIATE_TOKEN",
             "content": {
               "type": "PATTERN",
-              "value": "[^=$,\\[\\]\\r\\n]+",
+              "value": "[^=$\\[\\]\\r\\n]+",
               "flags": "i"
             }
           },

@@ -26,7 +26,9 @@ const PREC = {
   SUFFIX: 15, // -> [] ()
 };
 
-const custom_section_name = /[^=$,\[\]\r\n]+/i;
+const custom_section_name = /[^=$\[\]\r\n]+/i;
+// in the lists of key sections, where a comma ends the name
+const listed_section_name = /[^=$,\[\]\r\n]+/i;
 
 const namespace_regex = /[^\s>\\|\/<?:*="$][^>\\|\/<?:*=$\r\n]*(?:[\\\/][^>\\|\/<?:*=$\r\n]+)*/i;
 
@@ -386,7 +388,7 @@ export default grammar({
     key_run_instruction: $ => seq(
       alias(/run/i, $.instruction),
       '=',
-      cycle_list($.callable_commandlist),
+      cycle_list(alias($._listed_commandlist, $.callable_commandlist)),
       $._newline,
     ),
 
@@ -1543,6 +1545,12 @@ export default grammar({
     callable_commandlist: $ => seq(
       alias($._commandlist_callable_prefix, $.callable_prefix),
       $._useable_section_identifier,
+    ),
+
+    _listed_commandlist: $ => seq(
+      alias($._commandlist_callable_prefix, $.callable_prefix),
+      optional($._namespace_resolution),
+      alias(token.immediate(listed_section_name), $.section_identifier),
     ),
 
     callable_customshader: $ => seq(
