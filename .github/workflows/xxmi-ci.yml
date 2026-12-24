@@ -14,6 +14,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +31,8 @@ jobs:
         run: |
           npx tree-sitter generate
           git diff --exit-code -- src/
+
+      - uses: ./.github/actions/setup-wasi-sdk
 
       - name: Corpus tests
         run: npx tree-sitter test --wasm

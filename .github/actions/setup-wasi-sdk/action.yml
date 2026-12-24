@@ -1,0 +1,23 @@
+# Remove this action when moving to tree-sitter-cli 0.27: it downloads wasi-sdk 34 by itself, 0.26 downloads 29.
+name: Set up wasi-sdk
+description: Give the tree-sitter CLI a wasi-sdk that compiles our parser quickly
+
+runs:
+  using: composite
+  steps:
+    # Before LLVM 23 (wasi-sdk 34), clang needs 19 GB and several minutes for the lexer in src/parser.c:
+    # that is more memory than the runner has, so the job swaps and does not finish.
+    - name: Install wasi-sdk
+      shell: bash
+      env:
+        WASI_SDK_VERSION: 35
+      run: |
+        sdk="$RUNNER_TEMP/wasi-sdk"
+        mkdir -p "$sdk"
+        curl -fsSL "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-$WASI_SDK_VERSION/wasi-sdk-$WASI_SDK_VERSION.0-x86_64-linux.tar.gz" |
+          tar -xz --strip-components 1 -C "$sdk"
+
+        # The CLI targets wasm32-wasi, which newer SDKs only ship as wasm32-wasip1.
+        ln -s wasm32-wasip1 "$sdk/share/wasi-sysroot/include/wasm32-wasi"
+
+        echo "TREE_SITTER_WASI_SDK_PATH=$sdk" >> "$GITHUB_ENV"
