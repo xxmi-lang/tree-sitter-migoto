@@ -65,6 +65,9 @@ jobs:
             echo "conflicts=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - uses: ./.github/actions/setup-wasi-sdk
+        if: steps.check.outputs.new_commits != '0' && steps.merge.outputs.conflicts == 'false'
+
       - name: Regenerate and test
         if: steps.check.outputs.new_commits != '0' && steps.merge.outputs.conflicts == 'false'
         run: |
