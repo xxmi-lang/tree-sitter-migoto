@@ -483,3 +483,11 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "a section name can hold a comma". An error test covers the list of a key section.
 - **Limit:** the grammar does not look at `type`, so `run = CommandListA,B` in a `[Key*]` section without `type = cycle`
   stays an error here, although the DLL reads one name; xxmi-lang drops it when that section exists.
+
+### 37. Numbers as element formats
+
+- **Construct:** `vb0->ElementFormat(POSITION, 0) = 6`; only a format name was accepted.
+- **DLL source (`9c6b40d`):** `parse_layout_operation` (`CommandList.cpp:9928`) calls `ParseFormatString` with
+  `allow_numeric_format`, which reads a decimal number first (`util.h:537`).
+- **Fix:** `grammar.js`, the value is a `resource_format` or an `integer`, as for `MatchTextures`.
+- **Test:** `test/corpus/xxmi.txt`, "an element format can be a number".

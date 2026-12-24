@@ -908,7 +908,7 @@ export default grammar({
             field('arguments', $.arguments),
           )),
           '=',
-          field('value', $.resource_format),
+          field('value', choice($.resource_format, $.integer)),
           $._newline,
         ),
         seq(

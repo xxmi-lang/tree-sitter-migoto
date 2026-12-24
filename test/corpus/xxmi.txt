@@ -3571,3 +3571,34 @@ type = cycle
 run = CommandListA,B
 
 ---
+
+====
+XXMI: an element format can be a number (CommandList.cpp parse_layout_operation)
+====
+
+[CommandList.Run]
+vb0->ElementFormat(POSITION, 0) = 6
+vb0->ElementFormat(POSITION, 0) = R32G32B32_FLOAT
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (integer))
+      (assignment_statement
+        (buffer_variable)
+        (resource_property)
+        (arguments
+          (shader_semantic)
+          (numeric_constant))
+        (resource_format)))))
