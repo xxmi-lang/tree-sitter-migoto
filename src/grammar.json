@@ -3651,32 +3651,26 @@
                   "type": "FIELD",
                   "name": "source",
                   "content": {
-                    "type": "CHOICE",
+                    "type": "SEQ",
                     "members": [
                       {
-                        "type": "SYMBOL",
-                        "name": "null"
+                        "type": "REPEAT",
+                        "content": {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "resource_modifier"
+                          },
+                          "named": true,
+                          "value": "proxy_modifier"
+                        }
                       },
                       {
-                        "type": "SEQ",
+                        "type": "CHOICE",
                         "members": [
                           {
-                            "type": "CHOICE",
-                            "members": [
-                              {
-                                "type": "ALIAS",
-                                "content": {
-                                  "type": "PATTERN",
-                                  "value": "ref(?:erence)?",
-                                  "flags": "i"
-                                },
-                                "named": true,
-                                "value": "proxy_modifier"
-                              },
-                              {
-                                "type": "BLANK"
-                              }
-                            ]
+                            "type": "SYMBOL",
+                            "name": "null"
                           },
                           {
                             "type": "SYMBOL",

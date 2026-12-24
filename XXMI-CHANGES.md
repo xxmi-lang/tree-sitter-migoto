@@ -450,3 +450,16 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   only counts where the old one fails. So a whole number keeps its nodes.
 - **Test:** `test/corpus/xxmi.txt`, "an indirect draw takes any expression as its offset". Error tests cover a missing
   offset and a second one.
+
+### 34. Copy options when assigning a command list
+
+- **Construct:** `CommandListB = copy CommandListC`, `CommandListB = ref null`; only `ref` and `reference` before a
+  command list were accepted.
+- **DLL source (`9c6b40d`):** `ParseCopyCommandListCommand` (`CommandList.cpp:948`) skips every resource copy option before the
+  name. An option other than `ref` only logs a warning, and the command still works.
+- **Fix:** `grammar.js`, the source of the assignment takes any number of `resource_modifier`, aliased to
+  `proxy_modifier` as `ref` was.
+- **Test:** `test/corpus/xxmi.txt`, "a command list copy takes the resource copy options". Error tests cover a missing
+  source and a resource as the source.
+- **Limit:** the DLL also takes any other word as the source and then clears the command list, as `null` does. That is a
+  mistake in the mod, so it stays an error here.

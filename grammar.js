@@ -934,9 +934,10 @@ export default grammar({
         seq(
           field('name', $.callable_commandlist),
           '=',
-          field('source', choice(
-            $.null,
-            seq(optional(alias(/ref(?:erence)?/i, $.proxy_modifier)), $.callable_commandlist),
+          // XXMI: ParseCopyCommandListCommand takes every resource copy option and only acts on ref
+          field('source', seq(
+            repeat(alias($.resource_modifier, $.proxy_modifier)),
+            choice($.null, $.callable_commandlist),
           )),
         ),
       ),

@@ -3388,3 +3388,75 @@ XXMI: an indirect draw takes one offset
 dispatchindirect = ResourceA, 0, 16
 
 ---
+
+
+====
+XXMI: a command list copy takes the resource copy options
+====
+
+[CommandListA]
+CommandListB = copy CommandListC
+CommandListB = copy_desc raw CommandList\N\C
+CommandListB = ref null
+CommandListB = CommandListC
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (proxy_modifier)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier)))
+      (assignment_statement
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (proxy_modifier)
+        (proxy_modifier)
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier)))
+      (assignment_statement
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (proxy_modifier)
+        (null))
+      (assignment_statement
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))))))
+
+====
+XXMI: a command list copy needs a source
+:error
+====
+
+[CommandListA]
+CommandListB = copy
+
+---
+
+
+====
+XXMI: a command list takes no resource
+:error
+====
+
+[CommandListA]
+CommandListB = copy ResourceA
+
+---
