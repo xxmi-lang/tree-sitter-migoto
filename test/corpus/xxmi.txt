@@ -3460,3 +3460,42 @@ XXMI: a command list takes no resource
 CommandListB = copy ResourceA
 
 ---
+
+
+====
+XXMI: drawauto takes any value
+====
+
+[CommandListA]
+drawauto = 1
+drawauto = from caller, 0 ; comment
+drawauto
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (drawauto_instruction
+        (instruction)
+        (free_text))
+      (drawauto_instruction
+        (instruction)
+        (free_text)
+        (comment))
+      (drawauto_instruction
+        (instruction)))))
+
+====
+XXMI: drawauto with an equals sign needs a value
+:error
+====
+
+[CommandListA]
+drawauto =
+$x = 1
+
+---

@@ -463,3 +463,12 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   source and a resource as the source.
 - **Limit:** the DLL also takes any other word as the source and then clears the command list, as `null` does. That is a
   mistake in the mod, so it stays an error here.
+
+### 35. `drawauto` with a value
+
+- **Construct:** `drawauto = 1`, `drawauto = from caller, 0`; only the bare word was accepted.
+- **DLL source (`9c6b40d`):** `ParseDrawCommand` (`CommandList.cpp:1110`) never reads the value of `drawauto`.
+  `ParseIniKeyValLine` (`IniHandler.cpp:514`) drops the line when the value is empty.
+- **Fix:** `grammar.js`, `drawauto_instruction` takes an optional value as `free_text`.
+- **Test:** `test/corpus/xxmi.txt`, "drawauto takes any value". An error test covers an empty value.
+- **Limit:** the bare word keeps its nodes, although the DLL reports it as an unrecognised entry.

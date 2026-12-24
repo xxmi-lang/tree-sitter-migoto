@@ -1176,8 +1176,13 @@ export default grammar({
     drawauto_instruction: $ => seq(
       optional($.execution_modifier),
       alias(/drawauto/i, $.instruction),
+      optional(seq('=', alias($._ignored_value, $.free_text))),
       $._newline,
     ),
+
+    // XXMI: ParseDrawCommand never reads the value of `drawauto`.
+    // It is immediate, so that an empty value does not take the next line.
+    _ignored_value: _ => token.immediate(/[^\s;](?:[^;\r\n]*[^\s;])?/),
 
     // EXPRESSIONS
 

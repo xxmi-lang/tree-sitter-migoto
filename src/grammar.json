@@ -4957,10 +4957,43 @@
           "value": "instruction"
         },
         {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "="
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_ignored_value"
+                  },
+                  "named": true,
+                  "value": "free_text"
+                }
+              ]
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
           "type": "SYMBOL",
           "name": "_newline"
         }
       ]
+    },
+    "_ignored_value": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PATTERN",
+        "value": "[^\\s;](?:[^;\\r\\n]*[^\\s;])?"
+      }
     },
     "list_expression": {
       "type": "CHOICE",

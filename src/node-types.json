@@ -1366,6 +1366,10 @@
           "named": true
         },
         {
+          "type": "free_text",
+          "named": true
+        },
+        {
           "type": "instruction",
           "named": true
         }
