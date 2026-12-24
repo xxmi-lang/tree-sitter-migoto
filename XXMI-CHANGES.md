@@ -366,3 +366,9 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, `namespace_regex` needs one character in its first segment instead of two. The scanner already
   read references such as `$\A\x`.
 - **Test:** `test/corpus/xxmi.txt`, "one-character namespace" and "longer namespaces keep their spaces and segments".
+
+### 28. Operator field on static unary expressions (upstream `0fb4475`)
+
+- **Fix:** `static_unary_expression` names its sign with an `operator` field, as `unary_expression` does. Only this part
+  of the upstream commit is taken; change 14 already covers index expressions here.
+- **Test:** none: corpus trees do not show fields of anonymous nodes. `src/node-types.json` lists the field.

@@ -1212,7 +1212,7 @@ export default grammar({
 
     static_unary_expression: $ => prec.left(
       PREC.UNARY,
-      seq(choice('-', '+', '!', '~'), field('operand', $.static_operational_expression)),
+      seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
     static_list_expression: $ => list_seq($._static_value, ','),
