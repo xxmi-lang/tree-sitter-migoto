@@ -344,7 +344,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   existing `fixed_value` and `fixed_setting_key_value` nodes, whose text then includes the sign.
 - **Test:** `test/corpus/xxmi.txt`, "signed resource flags", "signs before other setting values stay expressions" and
   "a resource flag sign must touch the flag name" (an error, as in the DLL).
-- **Limit:** a signed word that only starts with a flag name (`+readonly`) reads as two flags instead of an error.
+- **Limit:** flags with no space between them (`write-read`, `+write-read`, `+readonly`) read as two flags, although the DLL
+  rejects them. The grammar accepts them; the xxmi-lang linter reports them (XM001).
 
 ### 26. Comma lists of numbers in settings
 
