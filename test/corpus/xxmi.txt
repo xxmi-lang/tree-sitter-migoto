@@ -3868,3 +3868,49 @@ XXMI: a blank before a comma in a refresh rate list
 filter_refresh_rate = 60 ,0
 
 ---
+
+====
+XXMI: UAV slots above 9 (D3D11_1_UAV_SLOT_COUNT, ParseTargetPipelineSlot in CommandList.cpp)
+====
+
+[CommandListA]
+cs-u10 = ResourceA
+PS-U63 = null
+ResourceA = copy ps-u9
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_identifier
+            (null))))
+      (assignment_statement
+        (custom_resource
+          (resource_prefix)
+          (section_identifier))
+        (resource_usage_expression
+          (resource_modifier)
+          (shader_variable))))))
+
+====
+XXMI: a UAV slot of a vertex shader
+:error
+====
+
+[CommandListA]
+vs-u10 = ResourceA
+
+---

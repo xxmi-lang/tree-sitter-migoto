@@ -8014,7 +8014,7 @@
           "type": "ALIAS",
           "content": {
             "type": "PATTERN",
-            "value": "(?:[pc]s-u\\d|s?o\\d|od|[vhdgpc]s(?:-t\\d\\d?\\d?))",
+            "value": "(?:[pc]s-u\\d\\d?\\d?|s?o\\d|od|[vhdgpc]s(?:-t\\d\\d?\\d?))",
             "flags": "i"
           },
           "named": true,

@@ -1448,7 +1448,7 @@ export default grammar({
     _limited_language_variable: $ => choice(
       alias(/(?:[vhdgpc]s-cb\d\d?|ib|(?:[rf]_)?bb)/i, $.buffer_variable),
       $._vertex_buffer_slot,
-      alias(/(?:[pc]s-u\d|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
+      alias(/(?:[pc]s-u\d\d?\d?|s?o\d|od|[vhdgpc]s(?:-t\d\d?\d?))/i, $.shader_variable),
     ),
 
     // XXMI: `vb0` to `vb31` (D3D11_IA_VERTEX_INPUT_RESOURCE_SLOT_COUNT, ParseTargetPipelineSlot in CommandList.cpp)

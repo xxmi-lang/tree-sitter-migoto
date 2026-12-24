@@ -529,3 +529,12 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   twice (conflicts on `_iteration_key` and `_filter_refresh_rate_key`).
 - **Test:** `test/corpus/xxmi.txt`, "a refresh rate list takes zero and negative numbers". Error tests cover a hexadecimal
   number and a blank before a comma; `iteration = 1,0` and `iteration = 1,-2` stay errors.
+
+### 42. UAV slots above 9
+
+- **Construct:** `cs-u10 = ResourceA`, `ps-u63 = null`; only one digit was read after `ps-u` and `cs-u`.
+- **DLL source (`9c6b40d`):** `ParseTargetPipelineSlot` (`CommandList.cpp:9016`) takes a number below
+  `D3D11_1_UAV_SLOT_COUNT`, which is 64.
+- **Fix:** `grammar.js`, the slot takes up to three digits, as `ps-t` does.
+- **Test:** `test/corpus/xxmi.txt`, "UAV slots above 9". An error test covers `vs-u10`: only `ps` and `cs` have these slots.
+- **Limit:** the grammar takes numbers past the last slot (`ps-u64`, `ps-t200`); xxmi-lang reports them.
