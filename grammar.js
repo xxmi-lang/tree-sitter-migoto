@@ -344,7 +344,7 @@ export default grammar({
       seq(
         field('key', alias($._key_section_listable_key, $.key_section_key)),
         '=',
-        field('value', choice(list_seq($.numeric_constant, ','), list_seq(alias($.fixed_value, $.fixed_key_key_value), ','))),
+        field('value', choice(list_seq($.numeric_constant, ',', true), list_seq(alias($.fixed_value, $.fixed_key_key_value), ',', true))),
         $._newline,
       ),
       seq(
@@ -370,14 +370,14 @@ export default grammar({
     key_run_instruction: $ => seq(
       alias(/run/i, $.instruction),
       '=',
-      list_seq($.callable_commandlist, ','),
+      list_seq($.callable_commandlist, ',', true),
       $._newline,
     ),
 
     key_condition_statement: $ => seq(
       field('key', alias(/condition/i, $.condition_key)),
       '=',
-      list_seq($._operational_expression, ','),
+      list_seq($._operational_expression, ',', true),
       $._newline,
     ),
 
@@ -1330,7 +1330,7 @@ export default grammar({
       seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
-    static_list_expression: $ => list_seq($._static_value, ','),
+    static_list_expression: $ => list_seq($._static_value, ',', true),
 
     _operational_expression: $ => choice(
       $.operational_expression,

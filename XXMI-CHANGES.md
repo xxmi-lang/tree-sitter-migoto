@@ -414,3 +414,16 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   except at the end of the file. Trees without an error do not change; an `ERROR` node can now include its line break.
 - **Test:** `test/corpus/xxmi.txt`, "a syntax error ends with its line".
 - **Limit:** a line with several errors can give more, but smaller, `ERROR` nodes than before.
+
+### 31. Comma at the end of a key section list
+
+- **Construct:** `$swapkey = 0,1,` in a `[Key*]` section, also on ini params, `transition`, `transition_type` and their
+  `release_` forms, `condition` and `run`; it was an error.
+- **DLL source (`9c6b40d`):** `KeyOverrideCycleParam::next` (`Override.cpp:108`) steps over the comma after an item and
+  stops at the end of the text, so a comma at the end adds no item. `delay`, `wrap` and the other keys hold one value.
+- **Fix:** `grammar.js`, the four lists of key sections take a trailing separator. `src/scanner.c` looked only for the
+  line end where one may come; after a comma, a `CommandList` or `Resource` name may come too.
+- **Test:** `test/corpus/xxmi.txt`, "a key section's list can end in a comma". Error tests cover a comma on `delay`, in a
+  `[Preset*]` section, two commas at the end and a comma alone.
+- **Limit:** only `type = cycle` reads lists, and the grammar does not look at `type`: xxmi-lang reports the comma in other
+  key sections.
