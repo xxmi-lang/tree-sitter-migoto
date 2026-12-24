@@ -3996,6 +3996,10 @@
         {
           "type": "SYMBOL",
           "name": "_fixed_value_list"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_numeric_constant_list"
         }
       ]
     },
@@ -4698,6 +4702,31 @@
           },
           "named": true,
           "value": "fixed_value"
+        }
+      ]
+    },
+    "_numeric_constant_list": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "numeric_constant"
+        },
+        {
+          "type": "REPEAT1",
+          "content": {
+            "type": "SEQ",
+            "members": [
+              {
+                "type": "STRING",
+                "value": ","
+              },
+              {
+                "type": "SYMBOL",
+                "name": "numeric_constant"
+              }
+            ]
+          }
         }
       ]
     },

@@ -1793,3 +1793,88 @@ match_cpu_access_flags = + write
 
 ---
 
+
+====
+XXMI: comma lists of numbers (IniHandler.cpp parse_texture_override_common)
+====
+
+[TextureOverrideA]
+iteration = 1,2,3
+iteration = 1, 2, 3
+iteration = 1
+
+[Device]
+filter_refresh_rate = 60, 59
+
+[ResourceA]
+data = 1 2 3
+
+[KeyA]
+transition = 1, 2
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_data_array_expression
+            (numeric_constant)
+            (numeric_constant)
+            (numeric_constant))))))
+  (key_section
+    (key_section_header
+      (header_prefix)
+      (header_identifier))
+    (key_section_body
+      (key_setting_statement
+        (key_section_key)
+        (numeric_constant)
+        (numeric_constant)))))
+
+
+====
+XXMI: a comma list of numbers needs a value after each comma
+:error
+====
+
+[TextureOverrideA]
+iteration = 1,,2
+
+---
+

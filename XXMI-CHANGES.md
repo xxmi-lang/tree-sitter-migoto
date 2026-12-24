@@ -345,3 +345,16 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Test:** `test/corpus/xxmi.txt`, "signed resource flags", "signs before other setting values stay expressions" and
   "a resource flag sign must touch the flag name" (an error, as in the DLL).
 - **Limit:** a signed word that only starts with a flag name (`+readonly`) reads as two flags instead of an error.
+
+### 26. Comma lists of numbers in settings
+
+- **Construct:** `iteration = 1,2,3`, `iteration = 1, 2, 3` in `[TextureOverride*]`, `filter_refresh_rate = 60, 59` in
+  `[Device]`. The error also swallowed the next line. Key sections already took such lists.
+- **DLL source (`9c6b40d`):** `parse_texture_override_common` (`IniHandler.cpp:3264`) and `LoadConfigFile` (`:4718`) read
+  up to 10 integers with `swscanf_s(L"%d,%d,...")`; `%d` skips blanks after a comma.
+- **Fix:** `grammar.js`, a hidden `_numeric_constant_list` in `_list_expression`: the value holds one
+  `numeric_constant` per number.
+- **Test:** `test/corpus/xxmi.txt`, "comma lists of numbers" and "a comma list of numbers needs a value after each
+  comma" (still an error).
+- **Limit:** the grammar does not check what the format string ignores: values after the tenth, after a fraction
+  (`1.5,2`) or after a blank before a comma (`1 ,2` reads as `1`).

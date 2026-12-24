@@ -1033,6 +1033,7 @@ export default grammar({
     _list_expression: $ => choice(
       $.list_expression,
       $._fixed_value_list,
+      $._numeric_constant_list,
     ),
 
     // written to guarantee 2 or more desired nodes
@@ -1191,6 +1192,8 @@ export default grammar({
       $.fixed_value,
       alias($._signed_resource_flag, $.fixed_value),
     ),
+
+    _numeric_constant_list: $ => seq($.numeric_constant, repeat1(seq(',', $.numeric_constant))),
 
     static_operational_expression: $ => choice(
       $._static_value,
