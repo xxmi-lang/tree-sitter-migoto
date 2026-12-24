@@ -226,6 +226,8 @@ export default grammar({
   conflicts: $ => [
     // could probably be eliminated by making [Hunting] a specially handled section
     [$._frame_analysis_option_list, $.analysis_instruction],
+    // the whitespace after a flag can separate it from the next flag or end the value
+    [$._masked_flags_value],
   ],
 
   rules: {
@@ -578,6 +580,16 @@ export default grammar({
         field('value', $.setting_statement_value),
         $._newline,
       ),
+      // the only keys that take signed flags
+      seq(
+        field('key', alias(/match_(?:bind|cpu_access|misc)_flags/i, $.setting_statement_key)),
+        '=',
+        choice(
+          field('value', alias($._common_setting_value, $.setting_statement_value)),
+          seq(field('value', alias($._masked_flags_value, $.setting_statement_value)), optional($._significant_ws)),
+        ),
+        $._newline,
+      ),
       // the hash key needs to take free_text, which would normally conflict with fixed_value here
       seq(
         field('key', alias(/hash/i, $.setting_statement_key)),
@@ -647,6 +659,27 @@ export default grammar({
     _setting_statement_key: $ => alias($.fixed_value, $.setting_statement_key),
 
     setting_statement_value: $ => choice(
+      $._common_setting_value,
+      $._fixed_value_list,
+      $._numeric_constant_list,
+      field('fixed_value', alias($.fixed_value, $.fixed_setting_key_value)),
+    ),
+
+    _masked_flags_value: $ => {
+      const flag = choice($.fixed_value, alias($._signed_resource_flag, $.fixed_value));
+
+      return seq(
+        choice(
+          field('fixed_value', alias(choice($.fixed_value, $._signed_resource_flag), $.fixed_setting_key_value)),
+          // the whitespace is explicit because glued flags such as `+write-read` are invalid
+          seq(flag, repeat1(seq($._significant_ws, flag))),
+        ),
+        // without this, error recovery reads the next line as more flags
+        optional(prec.dynamic(-1, $._significant_ws)),
+      );
+    },
+
+    _common_setting_value: $ => choice(
       $.resource_format,
       alias(resource_type_values, $.resource_type),
       $.boolean_value,
@@ -654,8 +687,7 @@ export default grammar({
       $._path_value,
       $.static_operational_expression,
       $.fuzzy_match_expression,
-      $._list_expression,
-      field('fixed_value', alias(choice($.fixed_value, $._signed_resource_flag), $.fixed_setting_key_value)),
+      $.list_expression,
     ),
 
     commandlist_section_header: $ => seq(
@@ -1030,12 +1062,6 @@ export default grammar({
       $.marking_actions_option_list,
     ),
 
-    _list_expression: $ => choice(
-      $.list_expression,
-      $._fixed_value_list,
-      $._numeric_constant_list,
-    ),
-
     // written to guarantee 2 or more desired nodes
     key_binding_expression: $ => seq(
       choice(
@@ -1186,12 +1212,7 @@ export default grammar({
       ),
     ),
 
-    _fixed_value_list: $ => seq($._fixed_value_list_item, repeat1($._fixed_value_list_item)),
-
-    _fixed_value_list_item: $ => choice(
-      $.fixed_value,
-      alias($._signed_resource_flag, $.fixed_value),
-    ),
+    _fixed_value_list: $ => seq($.fixed_value, repeat1($.fixed_value)),
 
     _numeric_constant_list: $ => seq($.numeric_constant, repeat1(seq(',', $.numeric_constant))),
 

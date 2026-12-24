@@ -1795,6 +1795,141 @@ match_cpu_access_flags = + write
 
 
 ====
+XXMI: spacing and key case of signed resource flags
+====
+
+[TextureOverrideA]
+MATCH_Bind_Flags = +shader_resource	-render_target
+Match_CPU_Access_Flags = +write -read   
+match_MISC_flags = +shared   ; one flag
+match_misc_flags = +shared -guarded ; two flags
+match_misc_flags = shared guarded; two flags
+match_bind_flags = -decoder	
+match_priority = 1
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_value)
+          (fixed_value))
+        (comment))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+
+====
+XXMI: a signed flag glued to a signed flag
+:error
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = +write-read
+
+---
+
+
+====
+XXMI: an unsigned flag glued to a signed flag
+:error
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = write-read
+
+---
+
+
+====
+XXMI: flags joined with a plus
+:error
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = write+read
+
+---
+
+
+====
+XXMI: a negative flag name with extra letters
+:error
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = -readwrite
+
+---
+
+
+====
+XXMI: a positive flag name with extra letters
+:error
+====
+
+[TextureOverrideA]
+match_cpu_access_flags = +readonly
+
+---
+
+
+====
+XXMI: a signed flag on another key
+:error
+====
+
+[TextureOverrideA]
+bind_flags = +shader_resource
+
+---
+
+
+====
+XXMI: a glued signed flag on another key
+:error
+====
+
+[TextureOverrideA]
+topology = triangle_list+shared
+
+---
+
+
+====
 XXMI: comma lists of numbers (IniHandler.cpp parse_texture_override_common)
 ====
 

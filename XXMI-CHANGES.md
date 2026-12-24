@@ -342,10 +342,13 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `ResourceMiscFlagNames` (`ResourceHash.h:755`, `:782`).
 - **Fix:** `grammar.js`, a hidden `_signed_resource_flag` token lists those names after a sign. It is aliased to the
   existing `fixed_value` and `fixed_setting_key_value` nodes, whose text then includes the sign.
-- **Test:** `test/corpus/xxmi.txt`, "signed resource flags", "signs before other setting values stay expressions" and
-  "a resource flag sign must touch the flag name" (an error, as in the DLL).
-- **Limit:** flags with no space between them (`write-read`, `+write-read`, `+readonly`) read as two flags, although the DLL
-  rejects them. The grammar accepts them; the xxmi-lang linter reports them (XM001).
+  Only the three keys above take it, through the hidden `_masked_flags_value`, which needs whitespace between flags.
+- **Test:** `test/corpus/xxmi.txt`, "signed resource flags", "spacing and key case of signed resource flags" and
+  "signs before other setting values stay expressions". These stay errors, as in the DLL: "a resource flag sign must touch
+  the flag name", one test per glued form (`+write-read`, `write-read`, `write+read`, `-readwrite`, `+readonly`) and
+  signed flags on other keys.
+- **Limit:** the grammar accepts what the DLL rejects in three cases: tabs between flags, unknown unsigned names and
+  duplicate flags. After a bad flag such as `+writer` or `write+`, the next line can become part of the error.
 
 ### 26. Comma lists of numbers in settings
 
@@ -353,7 +356,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `[Device]`. The error also swallowed the next line. Key sections already took such lists.
 - **DLL source (`9c6b40d`):** `parse_texture_override_common` (`IniHandler.cpp:3264`) and `LoadConfigFile` (`:4718`) read
   up to 10 integers with `swscanf_s(L"%d,%d,...")`; `%d` skips blanks after a comma.
-- **Fix:** `grammar.js`, a hidden `_numeric_constant_list` in `_list_expression`: the value holds one
+- **Fix:** `grammar.js`, a hidden `_numeric_constant_list` in `setting_statement_value`: the value holds one
   `numeric_constant` per number.
 - **Test:** `test/corpus/xxmi.txt`, "comma lists of numbers" and "a comma list of numbers needs a value after each
   comma" (still an error).
