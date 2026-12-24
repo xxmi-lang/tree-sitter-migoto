@@ -3914,3 +3914,103 @@ XXMI: a UAV slot of a vertex shader
 vs-u10 = ResourceA
 
 ---
+
+====
+XXMI: a lone resource or parameter as an index (CommandList.cpp ParseTargetPool)
+====
+
+[CommandList.Run]
+ps-t[ps-t0] = ResourceA
+ps-t[ResourceA] = ResourceB
+ps-t[FilterA] = null
+ps-t0 = PoolA[vs-cb1]
+ps-t0 = PoolA[PoolB[x]]
+ps-t0 = PoolA[FilterA]
+ps-t0 = PoolA[ps:this]
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (shader_variable)))
+        (resource_usage_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (custom_resource
+              (resource_prefix)
+              (section_identifier))))
+        (resource_usage_expression
+          (custom_resource
+            (resource_prefix)
+            (section_identifier))))
+      (assignment_statement
+        (slot_expression
+          (slot_type)
+          (index_expression
+            (filter_prefix)
+            (section_identifier)))
+        (resource_usage_expression
+          (resource_identifier
+            (null))))
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (buffer_variable)))))
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (resource_pool
+                (resource_prefix)
+                (section_identifier)
+                (index_expression
+                  (ini_parameter)))))))
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (filter
+                (filter_prefix)
+                (section_identifier))))))
+      (assignment_statement
+        (shader_variable)
+        (resource_usage_expression
+          (resource_pool
+            (resource_prefix)
+            (section_identifier)
+            (index_expression
+              (shader_identifier)
+              (resource_identifier))))))))
+
+====
+XXMI: two resources as an index
+:error
+====
+
+[CommandList.Run]
+ps-t[ResourceA ResourceB] = null
+
+---

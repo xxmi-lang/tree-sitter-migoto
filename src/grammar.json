@@ -8181,6 +8181,10 @@
             {
               "type": "SYMBOL",
               "name": "_index_range"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "filter"
             }
           ]
         },
@@ -8213,6 +8217,34 @@
         {
           "type": "SYMBOL",
           "name": "_index_bound"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "ini_parameter"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "shader_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_limited_language_variable"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "slot_expression"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "resource_identifier"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "custom_resource"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "resource_pool"
         },
         {
           "type": "SYMBOL",

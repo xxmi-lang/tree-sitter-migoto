@@ -538,3 +538,14 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, the slot takes up to three digits, as `ps-t` does.
 - **Test:** `test/corpus/xxmi.txt`, "UAV slots above 9". An error test covers `vs-u10`: only `ps` and `cs` have these slots.
 - **Limit:** the grammar takes numbers past the last slot (`ps-u64`, `ps-t200`); xxmi-lang reports them.
+
+### 43. Lone resources and parameters as indexes
+
+- **Construct:** `ps-t[ps-t0] = ResourceA`, `ps-t[ResourceA] = ResourceB`, `ps-t0 = PoolA[x]`; they were accepted only in
+  parentheses or inside a longer expression.
+- **DLL source (`9c6b40d`):** `ParseTargetPool` (`CommandList.cpp:8782`) and `ParseTargetSlotExpression` (`:8939`) read
+  the index as any expression, and `tokenise` (`:5020`) takes these operands with or without parentheses.
+- **Fix:** `grammar.js`, `_index_term` takes the resource operands, `ini_parameter` and `shader_identifier`. A filter
+  stays outside of it: a slot index keeps its shape from change 12, and `_index_suffix` lists the filter itself.
+- **Test:** `test/corpus/xxmi.txt`, "a lone resource or parameter as an index". An error test covers two resources.
+- **Limit:** `inf` and `nan` are still accepted only inside a longer expression.

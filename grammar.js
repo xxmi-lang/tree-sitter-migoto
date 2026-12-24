@@ -1492,7 +1492,7 @@ export default grammar({
 
     _index_suffix: $ => seq(
       '[',
-      choice($._index_term, '*', $._index_range),
+      choice($._index_term, '*', $._index_range, $.filter),
       ']',
     ),
 
@@ -1500,8 +1500,16 @@ export default grammar({
 
     // XXMI: a pool index or range bound is any expression (ResourceCopyTarget::ParseTargetPool,
     // FindResourceCopyTargetTokenEnd). A single term keeps its bare node, as before.
+    // A filter is not listed: the slot rule reads it into its index_expression.
     _index_term: $ => choice(
       $._index_bound,
+      $.ini_parameter,
+      $.shader_identifier,
+      $._limited_language_variable,
+      $.slot_expression,
+      $.resource_identifier,
+      $.custom_resource,
+      $.resource_pool,
       $.binary_expression,
       $.unary_expression,
       $.parenthesized_expression,
