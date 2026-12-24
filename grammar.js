@@ -118,6 +118,18 @@ const list_seq = (rule, separator, trailing_separator = false) =>
     seq(rule, repeat(seq(separator, rule)));
 
 /**
+ * A comma list in which any item can be blank, as the DLL reads the lists of a cycle key
+ *
+ * @param {RuleOrLiteral} rule
+ * @returns {ChoiceRule}
+ */
+const cycle_list = (rule) =>
+  choice(
+    repeat1(','),
+    seq(repeat(','), rule, repeat(seq(repeat1(','), rule)), repeat(',')),
+  );
+
+/**
  * Repeats a rule 1 to `max` times
  *
  * @param {RuleOrLiteral} rule
@@ -344,7 +356,7 @@ export default grammar({
       seq(
         field('key', alias($._key_section_listable_key, $.key_section_key)),
         '=',
-        field('value', choice(list_seq($.numeric_constant, ',', true), list_seq(alias($.fixed_value, $.fixed_key_key_value), ',', true))),
+        field('value', choice(cycle_list($.numeric_constant), cycle_list(alias($.fixed_value, $.fixed_key_key_value)))),
         $._newline,
       ),
       seq(
@@ -370,14 +382,14 @@ export default grammar({
     key_run_instruction: $ => seq(
       alias(/run/i, $.instruction),
       '=',
-      list_seq($.callable_commandlist, ',', true),
+      cycle_list($.callable_commandlist),
       $._newline,
     ),
 
     key_condition_statement: $ => seq(
       field('key', alias(/condition/i, $.condition_key)),
       '=',
-      list_seq($._operational_expression, ',', true),
+      cycle_list($._operational_expression),
       $._newline,
     ),
 
@@ -752,7 +764,7 @@ export default grammar({
     },
 
     // The comma is a regex, because a literal would replace the plain `,` during error recovery:
-    // a blank item in a key section's list would then drop the whole line.
+    // an invalid item in a key section's list would then drop the items after it.
     _integer_list_comma: _ => seq(alias(token.immediate(/,/), ','), optional(token.immediate(/[ \t]+/))),
 
     setting_statement_value: $ => choice(
@@ -1330,7 +1342,7 @@ export default grammar({
       seq(field('operator', choice('-', '+', '!', '~')), field('operand', $.static_operational_expression)),
     ),
 
-    static_list_expression: $ => list_seq($._static_value, ',', true),
+    static_list_expression: $ => cycle_list($._static_value),
 
     _operational_expression: $ => choice(
       $.operational_expression,

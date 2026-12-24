@@ -2343,11 +2343,20 @@ match_priority = 1,2
 
 
 ====
-XXMI: a blank item in a key section's list keeps the statement (Override.cpp KeyOverrideCycleParam)
+XXMI: any item of a key section's list can be blank (Override.cpp KeyOverrideCycleParam)
 ====
 
 [KeyFoo]
+type = cycle
+$a = 0,,1
+$b = ,1,,
+x1 = , , 1 , ,2 ; note
+y1 = ,
 transition = 1,2,,3
+release_transition = ,
+transition_type = ,linear,,cosine
+condition = ,$a == 1,,ResourceA->stride == 2
+run = ,CommandListA,,CommandList\B\C
 
 ---
 
@@ -2359,11 +2368,61 @@ transition = 1,2,,3
     (key_section_body
       (key_setting_statement
         (key_section_key)
+        (key_section_value
+          (fixed_key_key_value)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant)))
+      (key_assignment_statement
+        (named_variable
+          (variable_identifier))
+        (static_list_expression
+          (numeric_constant)))
+      (key_assignment_statement
+        (ini_parameter)
+        (static_list_expression
+          (numeric_constant)
+          (numeric_constant))
+        (comment))
+      (key_assignment_statement
+        (ini_parameter)
+        (static_list_expression))
+      (key_setting_statement
+        (key_section_key)
         (numeric_constant)
         (numeric_constant)
-        (numeric_constant
-          (MISSING "numeric_constant_token1"))
-        (numeric_constant)))))
+        (numeric_constant))
+      (key_setting_statement
+        (key_section_key))
+      (key_setting_statement
+        (key_section_key)
+        (fixed_key_key_value)
+        (fixed_key_key_value))
+      (key_condition_statement
+        (condition_key)
+        (binary_expression
+          (named_variable
+            (variable_identifier))
+          (numeric_constant))
+        (binary_expression
+          (property_access_expression
+            (custom_resource
+              (resource_prefix)
+              (section_identifier))
+            (resource_property))
+          (numeric_constant)))
+      (key_run_instruction
+        (instruction)
+        (callable_commandlist
+          (callable_prefix)
+          (section_identifier))
+        (callable_commandlist
+          (callable_prefix)
+          (namespace)
+          (section_identifier))))))
 
 
 ====
@@ -2453,23 +2512,24 @@ delay = 1,
 
 
 ====
-XXMI: two commas at the end of a key section list
+XXMI: a blank item on a key section setting that is no list
 :error
 ====
 
 [KeyFoo]
-$a = 0,1,,
+delay = ,1
 
 ---
 
 
 ====
-XXMI: a key section list with only a comma
+XXMI: a key section list without items or commas
 :error
 ====
 
 [KeyFoo]
-$a = ,
+type = cycle
+$a =
 
 ---
 
@@ -2481,6 +2541,17 @@ XXMI: a trailing comma in a preset section
 
 [PresetFoo]
 $a = 1,
+
+---
+
+
+====
+XXMI: a blank item in a preset section
+:error
+====
+
+[PresetFoo]
+$a = 0,,1
 
 ---
 

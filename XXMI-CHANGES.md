@@ -423,7 +423,19 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   stops at the end of the text, so a comma at the end adds no item. `delay`, `wrap` and the other keys hold one value.
 - **Fix:** `grammar.js`, the four lists of key sections take a trailing separator. `src/scanner.c` looked only for the
   line end where one may come; after a comma, a `CommandList` or `Resource` name may come too.
-- **Test:** `test/corpus/xxmi.txt`, "a key section's list can end in a comma". Error tests cover a comma on `delay`, in a
-  `[Preset*]` section, two commas at the end and a comma alone.
+- **Test:** `test/corpus/xxmi.txt`, "a key section's list can end in a comma". Error tests cover a comma on `delay` and in
+  a `[Preset*]` section.
 - **Limit:** only `type = cycle` reads lists, and the grammar does not look at `type`: xxmi-lang reports the comma in other
   key sections.
+
+### 32. Blank items in a key section list
+
+- **Construct:** `$swapkey = 0,,1`, `$swapkey = ,1`, `$swapkey = 0,1,,` and `$swapkey = ,` on the keys of change 31; each
+  was an error, or gave a `MISSING` number.
+- **DLL source (`9c6b40d`):** `KeyOverrideCycleParam::next` (`Override.cpp:108`) returns the text up to the next comma,
+  even when it is empty. A blank item leaves the variable as it is in that step (`Override.cpp:315`).
+- **Fix:** `grammar.js`, `cycle_list` takes any number of commas before, between and after the items. A blank item has no
+  node, so a list of commas alone has no named children.
+- **Test:** `test/corpus/xxmi.txt`, "any item of a key section's list can be blank". Error tests cover blank items on
+  `delay` and in a `[Preset*]` section, and a value without items or commas.
+- **Limit:** as in change 31, xxmi-lang reports blank items outside `type = cycle`.
