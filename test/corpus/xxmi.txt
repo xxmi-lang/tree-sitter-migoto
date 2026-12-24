@@ -3059,3 +3059,56 @@ hash = 12345678
         (setting_statement_key)
         (setting_statement_value
           (free_text))))))
+
+
+====
+XXMI: a syntax error ends with its line
+====
+
+[TextureOverrideA]
+match_bind_flags = +writer
+match_cpu_access_flags = write+
+width = 1
+
+[ResourceA]
+filename = a:b
+type = Buffer
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (ERROR
+          (UNEXPECTED '\n')))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fixed_setting_key_value))
+        (ERROR))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)))))
+  (setting_section
+    (setting_section_header
+      (header_prefix)
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (file_key_value))
+        (ERROR
+          (UNEXPECTED '\n')))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (resource_type))))))

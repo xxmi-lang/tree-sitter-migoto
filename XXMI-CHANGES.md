@@ -347,8 +347,9 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   "signs before other setting values stay expressions". These stay errors, as in the DLL: "a resource flag sign must touch
   the flag name", one test per glued form (`+write-read`, `write-read`, `write+read`, `-readwrite`, `+readonly`) and
   signed flags on other keys.
-- **Limit:** the grammar accepts what the DLL rejects in three cases: tabs between flags, unknown unsigned names and
-  duplicate flags. After a bad flag such as `+writer` or `write+`, the next line can become part of the error.
+- **Limit:** the grammar accepts what the DLL rejects in three cases: tabs or double spaces between flags, unknown
+  unsigned names and duplicate flags. The names form one list for the three keys, so a flag of another key's table parses too. xxmi-lang
+  checks each flag against the table of its key.
 
 ### 26. Comma lists of numbers in settings
 
@@ -356,8 +357,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   `[Device]`. The error also swallowed the next line. Key sections already took such lists.
 - **DLL source (`9c6b40d`):** `parse_texture_override_common` (`IniHandler.cpp:3264`) and `LoadConfigFile` (`:4718`) read
   up to 10 integers with `swscanf_s(L"%d,%d,...")`. `%d` skips blanks after a comma and takes a sign and leading zeros.
-  A blank before a comma, an empty item, a hexadecimal number and a fraction each stop the scan, and a number below 1
-  ends the list. No other key is read this way.
+  A blank before a comma, an empty item, a hexadecimal number and a fraction each stop the scan. For `iteration` a number
+  below 1 also ends the list (`:3278`). No other key is read this way.
 - **Fix:** `grammar.js`, a hidden `_integer_list` that only these two keys take: the value holds one
   `numeric_constant` per number, 10 at most. A list must start as another token than a general number, so the parser
   reads both keys twice (a conflict on `_integer_list_key`), once per kind of value.
@@ -365,7 +366,8 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   per form that the DLL cuts short, from "a blank before a comma in a comma list" to "an eleventh number in a comma
   list", and one for a list on another key.
 - **Limit:** a trailing comma (`1,2,`) is accepted, because the DLL still reads every number.
-  Single values such as `iteration = 0x10` or `1.5` stay valid here, although the DLL reads only their first digits.
+  Single values such as `iteration = 0x10` or `1.5` stay valid here, although the DLL reads only their first digits;
+  xxmi-lang reports them.
 
 ### 27. One-character namespaces
 
@@ -402,3 +404,13 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   keep the [Loader] header". Error tests cover each character that Windows forbids in names, names on the next line, URLs
   on another key and other keys.
 - **Limit:** `;` starts a comment in a name, although the DLL keeps it; in a URL, only a `;` after a blank does.
+
+### 30. Syntax errors end with their line
+
+- **Before:** an error such as `match_bind_flags = +writer` or `write+` could take in the next line, whose statement was
+  then missing from the tree.
+- **DLL source (`9c6b40d`):** `ParseIniStream` (`IniHandler.cpp:568`) reads line by line, so a bad line never affects the next.
+- **Fix:** `src/scanner.c`, the external scanner returned no token during error recovery. It now returns the line end,
+  except at the end of the file. Trees without an error do not change; an `ERROR` node can now include its line break.
+- **Test:** `test/corpus/xxmi.txt`, "a syntax error ends with its line".
+- **Limit:** a line with several errors can give more, but smaller, `ERROR` nodes than before.
