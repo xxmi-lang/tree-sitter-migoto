@@ -358,3 +358,11 @@ and the expression functions in `function_tokens`; no grammar change was needed.
   comma" (still an error).
 - **Limit:** the grammar does not check what the format string ignores: values after the tenth, after a fraction
   (`1.5,2`) or after a blank before a comma (`1 ,2` reads as `1`).
+
+### 27. One-character namespaces
+
+- **Construct:** `namespace = A`, `namespace = A\B`; the whole declaration was an error.
+- **DLL source (`9c6b40d`):** `ParseIniPreamble` (`IniHandler.cpp:482`) takes any value, with no minimum length.
+- **Fix:** `grammar.js`, `namespace_regex` needs one character in its first segment instead of two. The scanner already
+  read references such as `$\A\x`.
+- **Test:** `test/corpus/xxmi.txt`, "one-character namespace" and "longer namespaces keep their spaces and segments".
