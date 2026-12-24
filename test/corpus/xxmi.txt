@@ -3752,3 +3752,60 @@ XXMI: a member without a name as an index
 ps-t0 = PoolA[ps-t0->]
 
 ---
+
+====
+XXMI: a negated field in a match condition (IniHandler.cpp parse_fuzzy_numeric_match_expression)
+====
+
+[TextureOverrideA]
+match_height = !width
+match_height = ! width * 2 / 3
+match_height = !1920
+match_height = >=width
+
+---
+
+(document
+  (commandlist_section
+    (commandlist_section_header
+      (header_prefix)
+      (header_identifier))
+    (commandlist_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fuzzy_match_expression
+            (fuzzy_operator)
+            (field_expression
+              (match_expression_field)))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fuzzy_match_expression
+            (fuzzy_operator)
+            (field_expression
+              (match_expression_field)
+              (integer)
+              (integer)))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (static_unary_expression
+            (numeric_constant))))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (fuzzy_match_expression
+            (fuzzy_operator)
+            (field_expression
+              (match_expression_field))))))))
+
+====
+XXMI: two operators in a match condition
+:error
+====
+
+[TextureOverrideA]
+match_height = !=width
+
+---

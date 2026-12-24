@@ -1299,12 +1299,17 @@ export default grammar({
       ')',
     ),
 
-    fuzzy_match_expression: $ => seq(
-      optional(field('operator', alias(/([><]=?|[!=])/, $.fuzzy_operator))),
-      choice(
-        $.integer,
-        $.field_expression,
+    fuzzy_match_expression: $ => choice(
+      seq(
+        optional(field('operator', alias(/([><]=?|=)/, $.fuzzy_operator))),
+        choice(
+          $.integer,
+          $.field_expression,
+        ),
       ),
+      // The literal is the `!` of an expression too: the lexer returns only one token for it.
+      // `!1920` stays an expression.
+      seq(field('operator', alias('!', $.fuzzy_operator)), $.field_expression),
     ),
 
     field_expression: $ => seq(

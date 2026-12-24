@@ -510,3 +510,12 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, `_index_term` takes a `property_access_expression`.
 - **Test:** `test/corpus/xxmi.txt`, "a resource member as an index". An error test covers a missing member name.
 - **Limit:** a pool with `type = static` takes plain numbers only; the grammar does not look at the pool's section.
+
+### 40. Negated fields in match conditions
+
+- **Construct:** `match_height = !width`; the `!` was an error in front of a field name.
+- **DLL source (`9c6b40d`):** `parse_fuzzy_numeric_match_expression` (`IniHandler.cpp:3121`) takes `!` before a number or a
+  field name, as it takes `<`, `>`, `<=`, `>=` and `=`.
+- **Fix:** `grammar.js`, the `!` before a field is the literal that expressions use. As a part of the `fuzzy_operator`
+  regex it was never matched, because the lexer prefers the literal. `!1920` keeps its `static_unary_expression`.
+- **Test:** `test/corpus/xxmi.txt`, "a negated field in a match condition". An error test covers `!=`.
