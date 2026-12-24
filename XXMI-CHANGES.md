@@ -358,7 +358,7 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **DLL source (`9c6b40d`):** `parse_texture_override_common` (`IniHandler.cpp:3264`) and `LoadConfigFile` (`:4718`) read
   up to 10 integers with `swscanf_s(L"%d,%d,...")`. `%d` skips blanks after a comma and takes a sign and leading zeros.
   A blank before a comma, an empty item, a hexadecimal number and a fraction each stop the scan. For `iteration` a number
-  below 1 also ends the list (`:3278`). No other key is read this way.
+  below 1 also ends the list (`:3278`; change 41 tells the keys apart). No other key is read this way.
 - **Fix:** `grammar.js`, a hidden `_integer_list` that only these two keys take: the value holds one
   `numeric_constant` per number, 10 at most. A list must start as another token than a general number, so the parser
   reads both keys twice (a conflict on `_integer_list_key`), once per kind of value.
@@ -519,3 +519,13 @@ and the expression functions in `function_tokens`; no grammar change was needed.
 - **Fix:** `grammar.js`, the `!` before a field is the literal that expressions use. As a part of the `fuzzy_operator`
   regex it was never matched, because the lexer prefers the literal. `!1920` keeps its `static_unary_expression`.
 - **Test:** `test/corpus/xxmi.txt`, "a negated field in a match condition". An error test covers `!=`.
+
+### 41. Zero and negative numbers in `filter_refresh_rate`
+
+- **Construct:** `filter_refresh_rate = 60,0,59`; a number below 1 was an error, as on `iteration`.
+- **DLL source (`9c6b40d`):** `LoadConfigFile` (`IniHandler.cpp:4718`) keeps every number that `swscanf_s` reads. Only
+  `parse_texture_override_common` (`:3278`) stops at a number below 1, for `iteration`.
+- **Fix:** `grammar.js`, `integer_list` builds one list per key, each with its own number, and the parser reads each key
+  twice (conflicts on `_iteration_key` and `_filter_refresh_rate_key`).
+- **Test:** `test/corpus/xxmi.txt`, "a refresh rate list takes zero and negative numbers". Error tests cover a hexadecimal
+  number and a blank before a comma; `iteration = 1,0` and `iteration = 1,-2` stay errors.

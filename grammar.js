@@ -62,9 +62,9 @@ const launch_key = /launch/i;
 const file_name_keys = choice(/filename|user_config|proxy_d3d11|target|module/i, launch_key, loader_word);
 const custom_shader_file_keys = /[vhdgpc]s/i;
 
-const integer_list_keys = /iteration|filter_refresh_rate/i;
+const iteration_key = /iteration/i;
+const filter_refresh_rate_key = /filter_refresh_rate/i;
 const max_integer_list_length = 10;
-const positive_integer_regex = /\+?0*[1-9]\d*/;
 
 const drawindirect_keys = /(?:drawinstanced|drawindexedinstanced|dispatch)indirect/i;
 
@@ -141,6 +141,25 @@ const cycle_list = (rule) =>
  * @returns {RuleOrLiteral}
  */
 const repeat_up_to = (rule, max) => max > 1 ? seq(rule, optional(repeat_up_to(rule, max - 1))) : rule;
+
+/**
+ * XXMI: a list that `swscanf_s` reads with `%d,%d,...`, which skips blanks before a number but not before a comma.
+ * The tokens are immediate, so that a list can neither start nor go on in the next line.
+ *
+ * @param {GrammarSymbols<string>} $
+ * @param {RegExp} integer_regex
+ * @returns {PrecDynamicRule}
+ */
+const integer_list = ($, integer_regex) => {
+  const integer = alias(token.immediate(integer_regex), $.numeric_constant);
+  const next_integer = seq($._integer_list_comma, integer);
+
+  return prec.dynamic(-1, seq(
+    integer,
+    optional(repeat_up_to(next_integer, max_integer_list_length - 1)),
+    optional($._integer_list_comma),
+  ));
+};
 
 /**
  * Adapted from tree-sitter-lua, this function returns the rule for defining a binary expression
@@ -267,7 +286,8 @@ export default grammar({
     // the whitespace after a flag can separate it from the next flag or end the value
     [$._masked_flags_value],
     // splits the parser at the key, because `1` is another token in a list than in other values
-    [$.setting_statement, $._integer_list_key],
+    [$.setting_statement, $._iteration_key],
+    [$.setting_statement, $._filter_refresh_rate_key],
     // likewise, because a file name would swallow values such as `1 - 2`
     [$.setting_statement, $._file_name_key],
     // likewise, because `0` is another token in an expression than as a plain offset
@@ -622,7 +642,7 @@ export default grammar({
         field('key', choice(
           $._setting_statement_key,
           $._bracketed_setting_statement_key,
-          alias(integer_list_keys, $.setting_statement_key),
+          alias(choice(iteration_key, filter_refresh_rate_key), $.setting_statement_key),
           alias(file_name_keys, $.setting_statement_key),
         )),
         '=',
@@ -631,9 +651,10 @@ export default grammar({
       ),
       // the only keys that take a comma list of integers
       seq(
-        field('key', $._integer_list_key),
-        '=',
-        field('value', alias($._integer_list, $.setting_statement_value)),
+        choice(
+          seq(field('key', $._iteration_key), '=', field('value', alias($._iteration_list, $.setting_statement_value))),
+          seq(field('key', $._filter_refresh_rate_key), '=', field('value', alias($._filter_refresh_rate_list, $.setting_statement_value))),
+        ),
         // explicit, because as an extra it could also stand before a comma
         optional($._significant_ws),
         $._newline,
@@ -753,21 +774,14 @@ export default grammar({
     // A URL can hold `;`, so only a blank before it starts a comment.
     _url: _ => token.immediate(/[a-z][a-z0-9+.\-]+:(?:\S|[ \t]+[^\s;])+/i),
 
-    _integer_list_key: $ => alias(integer_list_keys, $.setting_statement_key),
+    _iteration_key: $ => alias(iteration_key, $.setting_statement_key),
 
-    // XXMI: `swscanf_s` reads the list with `%d,%d,...`, which skips blanks before a number but not before a comma.
-    // A number below 1 ends the list (IniHandler.cpp, parse_texture_override_common).
-    // The tokens are immediate, so that a list can neither start nor go on in the next line.
-    _integer_list: $ => {
-      const integer = alias(token.immediate(positive_integer_regex), $.numeric_constant);
-      const next_integer = seq($._integer_list_comma, integer);
+    _filter_refresh_rate_key: $ => alias(filter_refresh_rate_key, $.setting_statement_key),
 
-      return prec.dynamic(-1, seq(
-        integer,
-        optional(repeat_up_to(next_integer, max_integer_list_length - 1)),
-        optional($._integer_list_comma),
-      ));
-    },
+    // A number below 1 ends this list (IniHandler.cpp, parse_texture_override_common).
+    _iteration_list: $ => integer_list($, /\+?0*[1-9]\d*/),
+
+    _filter_refresh_rate_list: $ => integer_list($, /[+-]?\d+/),
 
     // The comma is a regex, because a literal would replace the plain `,` during error recovery:
     // an invalid item in a key section's list would then drop the items after it.

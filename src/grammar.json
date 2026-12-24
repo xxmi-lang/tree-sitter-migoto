@@ -1779,9 +1779,19 @@
                   {
                     "type": "ALIAS",
                     "content": {
-                      "type": "PATTERN",
-                      "value": "iteration|filter_refresh_rate",
-                      "flags": "i"
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "PATTERN",
+                          "value": "iteration",
+                          "flags": "i"
+                        },
+                        {
+                          "type": "PATTERN",
+                          "value": "filter_refresh_rate",
+                          "flags": "i"
+                        }
+                      ]
                     },
                     "named": true,
                     "value": "setting_statement_key"
@@ -1836,29 +1846,69 @@
           "type": "SEQ",
           "members": [
             {
-              "type": "FIELD",
-              "name": "key",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_integer_list_key"
-              }
-            },
-            {
-              "type": "STRING",
-              "value": "="
-            },
-            {
-              "type": "FIELD",
-              "name": "value",
-              "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "SYMBOL",
-                  "name": "_integer_list"
+              "type": "CHOICE",
+              "members": [
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "key",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_iteration_key"
+                      }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "="
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "value",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_iteration_list"
+                        },
+                        "named": true,
+                        "value": "setting_statement_value"
+                      }
+                    }
+                  ]
                 },
-                "named": true,
-                "value": "setting_statement_value"
-              }
+                {
+                  "type": "SEQ",
+                  "members": [
+                    {
+                      "type": "FIELD",
+                      "name": "key",
+                      "content": {
+                        "type": "SYMBOL",
+                        "name": "_filter_refresh_rate_key"
+                      }
+                    },
+                    {
+                      "type": "STRING",
+                      "value": "="
+                    },
+                    {
+                      "type": "FIELD",
+                      "name": "value",
+                      "content": {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_filter_refresh_rate_list"
+                        },
+                        "named": true,
+                        "value": "setting_statement_value"
+                      }
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "CHOICE",
@@ -2439,17 +2489,27 @@
         "flags": "i"
       }
     },
-    "_integer_list_key": {
+    "_iteration_key": {
       "type": "ALIAS",
       "content": {
         "type": "PATTERN",
-        "value": "iteration|filter_refresh_rate",
+        "value": "iteration",
         "flags": "i"
       },
       "named": true,
       "value": "setting_statement_key"
     },
-    "_integer_list": {
+    "_filter_refresh_rate_key": {
+      "type": "ALIAS",
+      "content": {
+        "type": "PATTERN",
+        "value": "filter_refresh_rate",
+        "flags": "i"
+      },
+      "named": true,
+      "value": "setting_statement_key"
+    },
+    "_iteration_list": {
       "type": "PREC_DYNAMIC",
       "value": -1,
       "content": {
@@ -2700,6 +2760,340 @@
                                                                                       "content": {
                                                                                         "type": "PATTERN",
                                                                                         "value": "\\+?0*[1-9]\\d*"
+                                                                                      }
+                                                                                    },
+                                                                                    "named": true,
+                                                                                    "value": "numeric_constant"
+                                                                                  }
+                                                                                ]
+                                                                              },
+                                                                              {
+                                                                                "type": "BLANK"
+                                                                              }
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "type": "BLANK"
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "type": "BLANK"
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "type": "BLANK"
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "type": "BLANK"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "type": "BLANK"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "BLANK"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "_integer_list_comma"
+              },
+              {
+                "type": "BLANK"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "_filter_refresh_rate_list": {
+      "type": "PREC_DYNAMIC",
+      "value": -1,
+      "content": {
+        "type": "SEQ",
+        "members": [
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "IMMEDIATE_TOKEN",
+              "content": {
+                "type": "PATTERN",
+                "value": "[+-]?\\d+"
+              }
+            },
+            "named": true,
+            "value": "numeric_constant"
+          },
+          {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SEQ",
+                    "members": [
+                      {
+                        "type": "SYMBOL",
+                        "name": "_integer_list_comma"
+                      },
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "IMMEDIATE_TOKEN",
+                          "content": {
+                            "type": "PATTERN",
+                            "value": "[+-]?\\d+"
+                          }
+                        },
+                        "named": true,
+                        "value": "numeric_constant"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "SEQ",
+                        "members": [
+                          {
+                            "type": "SEQ",
+                            "members": [
+                              {
+                                "type": "SYMBOL",
+                                "name": "_integer_list_comma"
+                              },
+                              {
+                                "type": "ALIAS",
+                                "content": {
+                                  "type": "IMMEDIATE_TOKEN",
+                                  "content": {
+                                    "type": "PATTERN",
+                                    "value": "[+-]?\\d+"
+                                  }
+                                },
+                                "named": true,
+                                "value": "numeric_constant"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "CHOICE",
+                            "members": [
+                              {
+                                "type": "SEQ",
+                                "members": [
+                                  {
+                                    "type": "SEQ",
+                                    "members": [
+                                      {
+                                        "type": "SYMBOL",
+                                        "name": "_integer_list_comma"
+                                      },
+                                      {
+                                        "type": "ALIAS",
+                                        "content": {
+                                          "type": "IMMEDIATE_TOKEN",
+                                          "content": {
+                                            "type": "PATTERN",
+                                            "value": "[+-]?\\d+"
+                                          }
+                                        },
+                                        "named": true,
+                                        "value": "numeric_constant"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "type": "CHOICE",
+                                    "members": [
+                                      {
+                                        "type": "SEQ",
+                                        "members": [
+                                          {
+                                            "type": "SEQ",
+                                            "members": [
+                                              {
+                                                "type": "SYMBOL",
+                                                "name": "_integer_list_comma"
+                                              },
+                                              {
+                                                "type": "ALIAS",
+                                                "content": {
+                                                  "type": "IMMEDIATE_TOKEN",
+                                                  "content": {
+                                                    "type": "PATTERN",
+                                                    "value": "[+-]?\\d+"
+                                                  }
+                                                },
+                                                "named": true,
+                                                "value": "numeric_constant"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "type": "CHOICE",
+                                            "members": [
+                                              {
+                                                "type": "SEQ",
+                                                "members": [
+                                                  {
+                                                    "type": "SEQ",
+                                                    "members": [
+                                                      {
+                                                        "type": "SYMBOL",
+                                                        "name": "_integer_list_comma"
+                                                      },
+                                                      {
+                                                        "type": "ALIAS",
+                                                        "content": {
+                                                          "type": "IMMEDIATE_TOKEN",
+                                                          "content": {
+                                                            "type": "PATTERN",
+                                                            "value": "[+-]?\\d+"
+                                                          }
+                                                        },
+                                                        "named": true,
+                                                        "value": "numeric_constant"
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "type": "CHOICE",
+                                                    "members": [
+                                                      {
+                                                        "type": "SEQ",
+                                                        "members": [
+                                                          {
+                                                            "type": "SEQ",
+                                                            "members": [
+                                                              {
+                                                                "type": "SYMBOL",
+                                                                "name": "_integer_list_comma"
+                                                              },
+                                                              {
+                                                                "type": "ALIAS",
+                                                                "content": {
+                                                                  "type": "IMMEDIATE_TOKEN",
+                                                                  "content": {
+                                                                    "type": "PATTERN",
+                                                                    "value": "[+-]?\\d+"
+                                                                  }
+                                                                },
+                                                                "named": true,
+                                                                "value": "numeric_constant"
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "type": "CHOICE",
+                                                            "members": [
+                                                              {
+                                                                "type": "SEQ",
+                                                                "members": [
+                                                                  {
+                                                                    "type": "SEQ",
+                                                                    "members": [
+                                                                      {
+                                                                        "type": "SYMBOL",
+                                                                        "name": "_integer_list_comma"
+                                                                      },
+                                                                      {
+                                                                        "type": "ALIAS",
+                                                                        "content": {
+                                                                          "type": "IMMEDIATE_TOKEN",
+                                                                          "content": {
+                                                                            "type": "PATTERN",
+                                                                            "value": "[+-]?\\d+"
+                                                                          }
+                                                                        },
+                                                                        "named": true,
+                                                                        "value": "numeric_constant"
+                                                                      }
+                                                                    ]
+                                                                  },
+                                                                  {
+                                                                    "type": "CHOICE",
+                                                                    "members": [
+                                                                      {
+                                                                        "type": "SEQ",
+                                                                        "members": [
+                                                                          {
+                                                                            "type": "SEQ",
+                                                                            "members": [
+                                                                              {
+                                                                                "type": "SYMBOL",
+                                                                                "name": "_integer_list_comma"
+                                                                              },
+                                                                              {
+                                                                                "type": "ALIAS",
+                                                                                "content": {
+                                                                                  "type": "IMMEDIATE_TOKEN",
+                                                                                  "content": {
+                                                                                    "type": "PATTERN",
+                                                                                    "value": "[+-]?\\d+"
+                                                                                  }
+                                                                                },
+                                                                                "named": true,
+                                                                                "value": "numeric_constant"
+                                                                              }
+                                                                            ]
+                                                                          },
+                                                                          {
+                                                                            "type": "CHOICE",
+                                                                            "members": [
+                                                                              {
+                                                                                "type": "SEQ",
+                                                                                "members": [
+                                                                                  {
+                                                                                    "type": "SYMBOL",
+                                                                                    "name": "_integer_list_comma"
+                                                                                  },
+                                                                                  {
+                                                                                    "type": "ALIAS",
+                                                                                    "content": {
+                                                                                      "type": "IMMEDIATE_TOKEN",
+                                                                                      "content": {
+                                                                                        "type": "PATTERN",
+                                                                                        "value": "[+-]?\\d+"
                                                                                       }
                                                                                     },
                                                                                     "named": true,
@@ -8748,7 +9142,11 @@
     ],
     [
       "setting_statement",
-      "_integer_list_key"
+      "_iteration_key"
+    ],
+    [
+      "setting_statement",
+      "_filter_refresh_rate_key"
     ],
     [
       "setting_statement",

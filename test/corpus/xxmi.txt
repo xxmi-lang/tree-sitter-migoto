@@ -3809,3 +3809,62 @@ XXMI: two operators in a match condition
 match_height = !=width
 
 ---
+
+====
+XXMI: a refresh rate list takes zero and negative numbers (IniHandler.cpp LoadConfigFile)
+====
+
+[Device]
+filter_refresh_rate = 60,0,59
+filter_refresh_rate = -1, +60, 059,
+filter_refresh_rate = 0,60
+filter_refresh_rate = 0
+
+---
+
+(document
+  (setting_section
+    (setting_section_header
+      (header_identifier))
+    (setting_section_body
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant)
+          (numeric_constant)))
+      (setting_statement
+        (setting_statement_key)
+        (setting_statement_value
+          (numeric_constant))))))
+
+====
+XXMI: a hexadecimal number in a refresh rate list
+:error
+====
+
+[Device]
+filter_refresh_rate = 60,0x3b
+
+---
+
+====
+XXMI: a blank before a comma in a refresh rate list
+:error
+====
+
+[Device]
+filter_refresh_rate = 60 ,0
+
+---
